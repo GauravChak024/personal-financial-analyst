@@ -1,0 +1,42 @@
+// Everything Node asks the Python worker to do, in one list. Tests pass a fake with only the methods they need.
+import { WorkerError } from '../lib/errors.js';
+
+const MINUTE = 60_000;
+/** A call that waits for a model: the model's own timeout for each call it makes, plus some slack. */
+const modelTime = (llm, calls = 1) => (llm?.timeout_ms ?? 2 * MINUTE) * calls + 30_000;
+
+export const workerBaseUrl = (cfg) => `http://${cfg.aiWorker?.host ?? '127.0.0.1'}:${cfg.aiWorker?.port ?? 8701}`;
+
+export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
+  async function send(method, path, body, signal) {
+    let res;
+    try {
+      res = await fetchImpl(baseUrl + path, { method, signal, headers: body ? { 'content-type': 'application/json' } : {},
+        body: body ? JSON.stringify(body) : undefined });
+    } catch (e) {
+      if (e?.name === 'TimeoutError') throw new WorkerError(`AI worker timed out on ${path}`, 'worker_timeout', 503);
+      if (signal?.aborted) throw signal.reason ?? e;
+      throw new WorkerError('AI worker is not reachable (is it running?)', 'worker_unavailable', 503);
+    }
+    if (res.ok) return res;
+    const data = await res.json().catch(() => null);
+    throw new WorkerError(typeof data?.error === 'string' ? data.error : `AI worker error (HTTP ${res.status})`,
+      typeof data?.code === 'string' ? data.code : 'worker_error', res.status);
+  }
+
+  /** One JSON call. needs: a field the answer must have, so a wrong answer fails here and not later. */
+  async function call(method, path, body, { timeoutMs, needs = null, signal = null }) {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const res = await send(method, path, body, signal ? AbortSignal.any([signal, timeout]) : timeout);
+    const data = await res.json().catch(() => null);
+    if (!data || typeof data !== 'object' || (needs && data[needs] === undefined)) {
+      throw new WorkerError(`AI worker sent an answer to ${path} that Node can't read`, 'worker_error');
+    }
+    return data;
+  }
+  const post = (path, body, options) => call('POST', path, body, options);
+
+  return {
+    health: () => call('GET', '/health', null, { timeoutMs: 5_000 }),
+  };
+}

@@ -1,0 +1,11 @@
+# The Python worker (Python 3.14). Install: .venv\Scripts\python -m pip install -r ai\requirements.txt
+# requirements.lock holds the exact versions that were tested.
+
+# Service
+fastapi>=0.167
+uvicorn>=0.56
+httpx>=0.29
+pydantic>=2.14
+
+# Tests
+pytest>=9

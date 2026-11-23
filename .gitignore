@@ -1,0 +1,63 @@
+# ── Never commit: personal data ─────────────────────────────────────────
+# Real statements, Form 16, AIS, policies. Only synthetic data goes in the repo.
+private/
+# Runtime state: app.db, agent.db, FAISS indexes, uploads, job files.
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ── Never commit: model weights and binaries ────────────────────────────
+# GGUF files live in models/ (see models/README.md for what to download).
+models/*
+!models/README.md
+!models/manifest.json
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.onnx
+# XGBoost categoriser versions are retrained from your own labels.
+*.ubj
+*.joblib
+*.pkl
+# Project-local llama.cpp build (copied from a release zip, ~750 MB).
+runtime/
+
+# ── Secrets ─────────────────────────────────────────────────────────────
+# API keys live in Windows Credential Manager, never in files.
+# These patterns are a safety net in case one is created by mistake.
+.env
+.env.*
+!.env.example
+/config.json
+*.key
+*.pem
+
+# ── Logs and traces (may contain masked but still personal text) ────────
+logs/
+*.log
+evals/results/
+
+# ── Python ──────────────────────────────────────────────────────────────
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# ── Node ────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+
+# ── Editors and OS ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+evals/synthetic/out/

@@ -1,0 +1,66 @@
+# Decisions
+
+The choices that shaped the project: what was picked, what it was compared with, why, what it costs, and what would change it. The numbers come
+from [EVALS.md](EVALS.md).
+
+## Foundations
+
+### 1. Local first, one user
+
+**Chosen:** data, models and search run on the laptop. A cloud model is optional and sees totals only.
+
+| | Local | Web app with a hosted model |
+|---|---|---|
+| Privacy | statements never leave the machine | every question goes to a provider |
+| Model | 9B | frontier |
+| Running it | one laptop | servers, sign-in, tenants |
+
+**Why:** bank statements and tax papers are the most private data a person has, and a small model is enough when code does the arithmetic.
+**Cost:** 8 GB of graphics memory shapes everything: context length, thinking only when needed, typed tools.
+**Would change if:** more than one person used it.
+
+### 2. Node owns the data, Python runs the AI
+
+**Chosen:** Node is the only process that opens the database, and it does all the arithmetic. A Python worker does what needs a model, a PDF parser or an index.
+**Instead of:** all Python (one process, but the money logic and the AI code would share a database connection) or all Node (the PDF, vector and ML
+libraries are missing or thin).
+**Why:** one writer and one place for figures make correctness and security easier to argue.
+**Cost:** an HTTP hop and a request shape per feature.
+
+### 3. SQLite, not Postgres
+
+**Chosen:** one file through Node's built-in driver, with numbered SQL migrations.
+**Why:** one user, one writer, full transactions, nothing to install. The model's SQL also runs on plain views.
+**Cost:** no row-level security and no second writer.
+**Would change if:** it became multi-user. Then Postgres with row-level security.
+
+### 4. Money is whole paise
+
+**Chosen:** signed integers, negative for money out.
+**Instead of:** floats, where 0.1 + 0.2 is not 0.3, or decimals, which neither SQLite nor JavaScript has.
+**Why:** a statement is accepted only if every balance matches exactly.
+
+### 5. llama.cpp serves the models
+
+| | llama.cpp | Ollama | vLLM |
+|---|---|---|---|
+| Control of context, cache precision, GPU layers | full | partial | full |
+| 8 GB laptop GPU | yes | yes | wants more |
+| Many users at once | modest | modest | best |
+
+**Why:** the memory budget is tight enough to need exact control. Above about 7.7 GB in use, prompt reading gets 13 to 28 times slower.
+**Would change if:** it had to serve many users: vLLM.
+
+### 6. Qwen3.5-9B at 4 bits, 64K context
+
+**Chosen:** the 9B with an 8-bit KV cache. **Instead of:** the 4B (faster, weaker at picking and wording) or 128K context (fits only with a 4-bit cache, on the
+edge of the memory limit). Thinking is off for lookups and on for SQL, where it took accuracy from 78% to 100%.
+
+### 7. No front-end framework
+
+**Chosen:** plain ES modules and one stylesheet. **Why:** a handful of forms, tables and one chat stream. No build step, and a strict content policy is
+easy to keep. **Cost:** more DOM code by hand.
+
+### 8. Localhost is not a security boundary
+
+**Chosen:** both servers check the Host header, and Node checks the Origin. **Why:** any web page can send requests to 127.0.0.1, or point its own name there.

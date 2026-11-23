@@ -1,0 +1,7 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.14",
+  "extraPaths": ["."],
+  "exclude": [".venv", "node_modules", "runtime", "models", "data", "private"]
+}

@@ -1,0 +1,41 @@
+{
+  "_note": "Copy to config.json (not in git) and keep only what you change. API keys never go here: they live in Windows Credential Manager.",
+  "app": { "host": "127.0.0.1", "port": 8700 },
+  "aiWorker": { "host": "127.0.0.1", "port": 8701 },
+  "llamaServer": {
+    "binary": "runtime/llama.cpp/llama-server.exe",
+    "host": "127.0.0.1",
+    "vramSpillMiB": 7600,
+    "_vramNote": "Total GPU memory, Windows included. Above about 7,700 MiB of 8 GB, prompt reading gets 13 to 28 times slower."
+  },
+  "servers": {
+    "llm": {
+      "description": "Qwen3.5-9B, 64K context: the default",
+      "model": "models/Qwen3.5-9B-Q4_K_M.gguf",
+      "port": 8090,
+      "args": [
+        "-c", "65536",
+        "-ngl", "999",
+        "-ctk", "q8_0", "-ctv", "q8_0",
+        "-fa", "on",
+        "-ub", "1024", "-b", "2048",
+        "-t", "16",
+        "-np", "1",
+        "--jinja",
+        "--cache-ram", "2048",
+        "--temp", "0.7", "--top-p", "0.8", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5"
+      ],
+      "_sampling": "The model card's settings without thinking. JSON, SQL and categories ask for temperature 0; thinking asks for its own."
+    },
+    "llm_small": {
+      "description": "Qwen3.5-4B: for a smaller GPU",
+      "model": "models/Qwen3.5-4B-Q4_K_M.gguf",
+      "port": 8090,
+      "args": [
+        "-c", "32768", "-ngl", "999", "-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on",
+        "-ub", "1024", "-b", "2048", "-t", "16", "-np", "1", "--jinja", "--cache-ram", "2048",
+        "--temp", "0.7", "--top-p", "0.8", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5"
+      ]
+    }
+  }
+}
