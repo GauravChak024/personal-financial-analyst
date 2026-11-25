@@ -38,5 +38,9 @@ export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
 
   return {
     health: () => call('GET', '/health', null, { timeoutMs: 5_000 }),
+
+    // statements
+    extract: ({ path }) => post('/extract', { path }, { timeoutMs: 2 * MINUTE }),
+    inferLayout: (req) => post('/infer-layout', req, { timeoutMs: modelTime(req.llm) }),
   };
 }

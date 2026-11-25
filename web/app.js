@@ -1,9 +1,10 @@
 // The shell: one section per page, shown by the address (#name or #name?filter=value).
 import { el } from './lib/util.js';
+import * as imports from './imports/index.js';
 import * as settings from './settings/index.js';
 
 // A page exports init(root), called once, and may export show(params), called at every visit.
-const PAGES = { settings };
+const PAGES = { imports, settings };
 const title = (name) => name[0].toUpperCase() + name.slice(1);
 const views = new Map();
 

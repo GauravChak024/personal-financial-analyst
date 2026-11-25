@@ -6,7 +6,7 @@ Work in progress. The aim: ask a question in plain words and get an answer whose
 
 ## What it does
 
-- Runs a local model and shows, in **Settings**, which model does which job. Cloud models can be connected; keys go to Windows Credential Manager.
+- **Import** CSV, Excel and PDF statements. Duplicates are skipped, and transfers between your own accounts are paired.
 
 ## How it fits together
 

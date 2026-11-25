@@ -64,3 +64,24 @@ easy to keep. **Cost:** more DOM code by hand.
 ### 8. Localhost is not a security boundary
 
 **Chosen:** both servers check the Host header, and Node checks the Origin. **Why:** any web page can send requests to 127.0.0.1, or point its own name there.
+
+## Statements
+
+### 9. One layout reader for every bank
+
+| | A parser per bank | The model reads every row | The model reads the layout once |
+|---|---|---|---|
+| New bank | new code | works | works |
+| Wrong digits | no | possible, and silent | no: code reads the numbers |
+| Cost per file | none | many calls | one call, then none |
+
+**Chosen:** the last. The model sees a sample with names and account numbers hidden, and only says which column means what.
+
+### 10. The balance check decides, not the model
+
+**Chosen:** a file is saved only if every balance follows from the one before, or the statement's own totals match. **Why:** it catches a misread column, a lost row
+and a wrong sign without knowing the bank. **Cost:** a file with neither a balance nor totals waits for you.
+
+### 11. Password-protected files are refused
+
+**Chosen:** you save an open copy. **Why:** the app never has to hold a statement password.

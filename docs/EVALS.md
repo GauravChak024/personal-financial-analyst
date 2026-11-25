@@ -14,3 +14,16 @@ Speed at real depth, without a prompt cache. The desktop itself uses about 0.8 G
 | 128K, 4-bit | 7.7 GB | 2,718 / 2,669 / 2,380 | 59 → 37 |
 
 There is a cliff between 7.72 and 7.79 GB. Past it Windows moves memory to the system and reading gets 13 to 28 times slower. Measured by `evals/tune.py`.
+
+## Reading statements
+
+| | Files read right | Fields right |
+|---|---|---|
+| Layouts used while building | 4 of 4 | 100% |
+| Layouts never seen: signed amounts, old .xls, borderless PDF, shuffled columns | 7 of 7 | 100% |
+
+A new layout takes one model call, about 1.6 s. The next file from the same bank takes none.
+
+**Real statements** (counts only): five files from four banks, 292 transactions, every one confirmed by the running balance or the statement's totals. They broke the first version in ways the
+made-up files hadn't: a header above the opening balance, two column names printed as one, a narration spread above and below its date line, amounts printed with spaces between the digits.
+Each fix is general; there is no code for any one bank.

@@ -11,8 +11,12 @@ from __future__ import annotations
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from ai.errors import WorkerError
+from ai.extract.extractor import extract_file
+from ai.layout.infer import infer_layout
+from ai.llm import LLMConfig
 
 app = FastAPI(title="Personal Financial Analyst AI worker", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -41,6 +45,28 @@ async def _internal(_: Request, e: Exception) -> JSONResponse:
     return JSONResponse({"error": f"internal error ({type(e).__name__})", "code": "internal"}, status_code=500)
 
 
+class FileRequest(BaseModel):
+    path: str
+
+
+class InferLayoutRequest(BaseModel):
+    rows: list[list[str | None]]
+    header_guess: int = Field(ge=0)
+    llm: LLMConfig
+    rejected: dict | None = None  # a layout that read this file wrongly
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+# ── statements ───────────────────────────────────────────────────────────────
+@app.post("/extract")
+def _extract(req: FileRequest) -> dict:
+    return extract_file(req.path)
+
+
+@app.post("/infer-layout")
+def _infer_layout(req: InferLayoutRequest) -> dict:
+    return infer_layout(req.rows, req.header_guess, req.llm, req.rejected)
