@@ -42,5 +42,7 @@ export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
     // statements
     extract: ({ path }) => post('/extract', { path }, { timeoutMs: 2 * MINUTE }),
     inferLayout: (req) => post('/infer-layout', req, { timeoutMs: modelTime(req.llm) }),
+    categorize: (req) => post('/categorize', req, { timeoutMs: req.use_llm ? modelTime(req.llm, 4) : 30_000 }),
+    train: (req) => post('/train', req, { timeoutMs: 10 * MINUTE }),
   };
 }

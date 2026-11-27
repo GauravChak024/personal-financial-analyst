@@ -3,6 +3,8 @@ import express from 'express';
 import { join } from 'node:path';
 import { errorHandler } from './http/errors.js';
 import { createWorkerClient, workerBaseUrl } from './worker/client.js';
+import { createCategoriser } from './categorise/service.js';
+import { categoriseRouter } from './categorise/routes.js';
 import { ROOT } from './config.js';
 import { localOnly } from './http/security.js';
 import { importRouter } from './import/routes.js';
@@ -17,6 +19,7 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
 
   const providers = createProvidersRepo(db, secrets);
   seedDefaults(providers, cfg);
+  const categoriser = createCategoriser({ db, cfg, providers, worker });
 
   const app = express();
   app.disable('x-powered-by');
@@ -25,7 +28,8 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
   app.use('/api/settings', settingsRouter({ providers, tester, listModels }));
-  app.use('/api', importRouter({ db, providers, worker, uploadsDir }));
+  app.use('/api', importRouter({ db, providers, worker, uploadsDir, onCommitted: categoriser.afterImport }));
+  app.use('/api', categoriseRouter({ db, categoriser }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
   // no-cache = ask every time, so an updated page never runs with an old stylesheet

@@ -1,6 +1,7 @@
-// The Imports page: upload a statement, see what was read from it. Accounts and history below.
+// The Imports page: upload a statement, see what was read from it, then review categories. Accounts and history below.
 import { api, button, el, field, fill, folded, message, muted, postForm, say, table, tableRow, when } from '../lib/util.js';
 import { accountsSection } from './accounts.js';
+import { categoriseSection } from './categorise.js';
 import { outcomeText, reportNodes, statusLabel } from './report.js';
 import { decisionNodes } from './decide.js';
 
@@ -16,6 +17,7 @@ export function init(root) {
     el('div', { class: 'page-head' }, el('h1', {}, 'Imports')),
     muted('Every row is checked against the running balance before anything is saved.'),
     uploadForm(), ui.report,
+    categoriseSection(root),
     el('h2', {}, 'Accounts'), ui.accounts.node,
     el('h2', {}, 'Import history'), table(['When', 'Account', 'File', 'Status', 'Rows', 'Check', ''], ui.history));
   refresh();

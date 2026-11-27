@@ -27,3 +27,17 @@ A new layout takes one model call, about 1.6 s. The next file from the same bank
 **Real statements** (counts only): five files from four banks, 292 transactions, every one confirmed by the running balance or the statement's totals. They broke the first version in ways the
 made-up files hadn't: a header above the opening balance, two column names printed as one, a narration spread above and below its date line, amounts printed with spaces between the digits.
 Each fix is general; there is no code for any one bank.
+
+## Categories
+
+The last month of the year, trained on the eleven before it, three made-up years together.
+
+| Method | Known merchants | New merchants | Model calls, new merchants |
+|---|---|---|---|
+| XGBoost alone | 100% | 67.1% | none |
+| LLM, no examples | 93.4% | 82.9% | all |
+| LLM + 5 similar corrections | 100% | 86.8% | all |
+| Both, XGBoost trusted when 85% sure | 100% | 81.6% | 36% |
+| **Both, XGBoost trusted only on merchants it knows** | **100%** | **86.8%** | 80% |
+
+"New merchants" replaces every name with one the training year never had. It is the honest column: made-up merchants repeat a lot.

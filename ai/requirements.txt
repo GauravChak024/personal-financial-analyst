@@ -7,6 +7,13 @@ uvicorn>=0.56
 httpx>=0.29
 pydantic>=2.14
 
+# Data and ML
+numpy>=2.5
+scikit-learn>=1.10
+scipy>=1.16
+xgboost>=3.4
+faiss-cpu>=1.16
+
 # File extraction
 pdfplumber>=0.11.11
 openpyxl>=3.1.5

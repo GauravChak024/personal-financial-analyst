@@ -36,6 +36,22 @@
         "-ub", "1024", "-b", "2048", "-t", "16", "-np", "1", "--jinja", "--cache-ram", "2048",
         "--temp", "0.7", "--top-p", "0.8", "--top-k", "20", "--min-p", "0.0", "--presence-penalty", "1.5"
       ]
+    },
+    "embed": {
+      "description": "Embeddings, on the CPU",
+      "cpuOnly": true,
+      "model": "models/Qwen3-Embedding-0.6B-Q8_0.gguf",
+      "port": 8091,
+      "args": ["--embedding", "--pooling", "last", "-ngl", "0", "-c", "8192", "-ub", "8192", "-t", "4", "-np", "2"]
     }
+  },
+  "categorisation": {
+    "_note": "Rules, then the trained model, then the LLM. Below a threshold, a row waits for you; so does every LLM answer until this many fixes exist.",
+    "thresholds": { "model": 0.85, "llm": 0.7 },
+    "llmReviewUntilLabels": 50,
+    "useLlm": true,
+    "batchSize": 100,
+    "runAfterImport": true,
+    "trainAfterFixes": true
   }
 }

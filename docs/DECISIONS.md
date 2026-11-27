@@ -85,3 +85,19 @@ and a wrong sign without knowing the bank. **Cost:** a file with neither a balan
 ### 11. Password-protected files are refused
 
 **Chosen:** you save an open copy. **Why:** the app never has to hold a statement password.
+
+## Categories
+
+### 12. Rules, then XGBoost, then the model, then you
+
+**Why this order:** cheap and certain first. A month of known merchants needs no model call at all.
+
+**The surprise:** XGBoost was 100% right on merchants it had seen and 59% right on new ones, *at the same high confidence*. Calibrating the probabilities didn't
+help. So its answer counts only for a merchant it was trained on; everything else goes to the LLM with your most similar past corrections. New merchants went from 67% to 87%.
+
+**Cost:** a new merchant always costs a model call.
+
+### 13. A new model must beat the old one
+
+**Chosen:** retraining holds back the most recent transactions, and the new version is used only if it does at least as well on them. **Instead of:** a random split, which leaks the
+future into training.

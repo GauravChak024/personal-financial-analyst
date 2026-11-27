@@ -7,6 +7,7 @@ Work in progress. The aim: ask a question in plain words and get an answer whose
 ## What it does
 
 - **Import** CSV, Excel and PDF statements. Duplicates are skipped, and transfers between your own accounts are paired.
+- **Categorise** with your rules first, then a model trained on your corrections, then the LLM. Whatever is unsure waits for you.
 
 ## How it fits together
 

@@ -13,6 +13,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from ai.categorize import cascade, training
+from ai.categorize.schemas import CategorizeRequest, TrainRequest
 from ai.errors import WorkerError
 from ai.extract.extractor import extract_file
 from ai.layout.infer import infer_layout
@@ -70,3 +72,13 @@ def _extract(req: FileRequest) -> dict:
 @app.post("/infer-layout")
 def _infer_layout(req: InferLayoutRequest) -> dict:
     return infer_layout(req.rows, req.header_guess, req.llm, req.rejected)
+
+
+@app.post("/categorize")
+def _categorize(req: CategorizeRequest) -> dict:
+    return cascade.categorize(req)
+
+
+@app.post("/train")
+def _train(req: TrainRequest) -> dict:
+    return training.train(req)
