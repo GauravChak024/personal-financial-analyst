@@ -1,0 +1,74 @@
+// What the model sees of each tool: name, description, arguments. Written for a small model: what it's for, when to use it.
+import * as z from 'zod';
+
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a date as YYYY-MM-DD');
+const direction = z.enum(['out', 'in']);
+
+export const TOOL_SPECS = {
+  get_schema: {
+    description: 'The data you can query: the views and their columns, the categories (with their groups), the ' +
+      'accounts, the date range of the data, today\'s date, the current financial year and example SQL. Call it ' +
+      'before writing SQL with run_sql.',
+    shape: {},
+  },
+  spend_summary: {
+    description: 'Totals of money spent (direction "out", the default) or received ("in"), grouped by category, ' +
+      'group, merchant, month or account, for a date range. Use it for "how much did I spend on …", "spending by ' +
+      'category", "monthly trend", "top merchants". Money between your own accounts (transfers, card-bill ' +
+      'payments) is left out unless include_transfers is true. Amounts are paise (integers) with a ready-made ' +
+      'rupee string: copy those, never compute your own.',
+    shape: {
+      group_by: z.enum(['category', 'group', 'merchant', 'month', 'account']).default('category')
+        .describe('what each row totals: a category, a category group, a merchant (counterparty), a month, an account'),
+      from: date.optional().describe('first day, inclusive (YYYY-MM-DD); default: the first day with data'),
+      to: date.optional().describe('last day, inclusive (YYYY-MM-DD); default: the last day with data'),
+      categories: z.array(z.string().min(1).max(80)).max(20).optional()
+        .describe('only these categories or category groups (names from get_schema / list_categories)'),
+      accounts: z.array(z.string().min(1).max(80)).max(10).optional()
+        .describe('only these accounts (nickname, bank or last 4 digits)'),
+      direction: direction.default('out').describe('"out" = money spent (default), "in" = money received'),
+      include_transfers: z.boolean().default(false).describe('count money between your own accounts too'),
+    },
+  },
+  search_transactions: {
+    description: 'Find and list individual transactions: e.g. every Netflix charge, the largest purchases last ' +
+      'month, payments to a person. Filters combine with AND. Returns the rows (newest first, or largest first) ' +
+      'plus the count and totals of everything that matched. amount_paise is signed: negative = money out.',
+    shape: {
+      // an empty text means "no filter": the 9B fills it in as "" when the question names no merchant
+      text: z.string().max(100).optional().describe('words in the narration or the counterparty, e.g. "netflix"; leave it out to search everything'),
+      category: z.string().max(80).optional().describe('a category or category group name'),
+      account: z.string().max(80).optional().describe('account nickname, bank or last 4 digits'),
+      from: date.optional().describe('first day, inclusive (YYYY-MM-DD)'),
+      to: date.optional().describe('last day, inclusive (YYYY-MM-DD)'),
+      min_paise: z.number().int().min(0).optional().describe('smallest absolute amount, in paise (₹1 = 100 paise)'),
+      max_paise: z.number().int().min(0).optional().describe('largest absolute amount, in paise'),
+      direction: direction.optional().describe('"out" = money spent, "in" = money received; default both'),
+      limit: z.number().int().min(1).max(50).default(20).describe('rows to show (at most 50); counts and totals cover all matches'),
+      order: z.enum(['date', 'amount']).default('date').describe('"date" = newest first, "amount" = largest first'),
+    },
+  },
+  run_sql: {
+    description: 'Run one read-only SQL SELECT (SQLite) over the views v_transactions, v_monthly_category, ' +
+      'v_merchants, v_accounts, for questions the other tools can\'t answer. ' +
+      'Call get_schema first. Money columns ' +
+      'are integer paise: name money results *_paise (e.g. SUM(amount_paise) AS spent_paise) and a rupee string ' +
+      'column is added for each. On an error, read the message, fix the SQL and try again.',
+    shape: {
+      sql: z.string().min(1).max(8000).describe('one SELECT or WITH … SELECT statement'),
+    },
+  },
+  list_categories: {
+    description: 'All categories with their group and kind (expense, income, investment, transfer, other).',
+    shape: {},
+  },
+  list_accounts: {
+    description: 'Your accounts: bank, type, nickname, last 4 digits, the date range of their data and the latest balance.',
+    shape: {},
+  },
+};
+
+/** Tools that return individual rows (not just totals): off for clients limited to aggregates. */
+export const ROW_LEVEL_TOOLS = new Set(['search_transactions', 'run_sql']);
+
+export const schemaOf = (name) => z.object(TOOL_SPECS[name].shape);

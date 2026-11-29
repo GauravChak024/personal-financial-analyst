@@ -1,0 +1,59 @@
+"""The chat eval's gold answers and graders (no model, no Node)."""
+
+from __future__ import annotations
+
+import json
+
+from evals.chat.grade import grade, has_amount, has_count, has_date, has_month
+from evals.chat.questions import Q, load
+
+
+def test_question_set_is_complete_and_gold_is_computed():
+    qs = load(7)
+    assert len(qs) >= 45 and len({q.id for q in qs}) == len(qs)
+    skills = {q.skill for q in qs}
+    assert skills == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope"}
+    ids = [q.id for q in qs]
+    assert all(q.follows in ids and ids.index(q.follows) < ids.index(q.id) for q in qs if q.follows)
+    for q in qs:
+        assert q.refuse or q.no_advice or q.amounts or q.counts or q.months or q.dates or q.names or q.absent, q.id
+        assert all(isinstance(a, int) and a > 0 for a in q.amounts), q.id
+
+
+def test_gold_matches_the_generator_answers():
+    qs = {q.id: q for q in load(7)}
+    from evals.lib.synthetic import ensure_synthetic
+
+    answers = json.loads((ensure_synthetic(7) / "answers.json").read_text(encoding="utf-8"))
+    gold = {a["id"]: a["answer_paise"] for a in answers["questions"]}
+    assert qs["s01"].amounts == [gold["q_food_last3"]]
+    assert qs["s02"].amounts == [gold["q_total_spend_fy"]]
+    assert qs["s03"].amounts == [gold["q_rent_fy"]] == [12 * 25_000_00]
+    assert qs["s04"].amounts == [gold["q_80c_fy"]]
+    assert qs["s05"].amounts == [gold["q_interest_fy"]]
+    assert qs["l01"].counts == [12]
+
+
+def test_amounts_match_to_the_paise_or_the_rupee():
+    assert has_amount("You spent ₹1,12,400.00.", 11240000)
+    assert has_amount("about ₹45,210", 4521000) and has_amount("₹45,210", 4520950)  # rupee-rounded
+    assert not has_amount("₹45,211.00", 4521000)
+    assert has_amount("avg ₹2,333.33", 233300, tolerance=100)
+
+
+def test_counts_months_dates():
+    assert has_count("12 charges", 12) and not has_count("₹12.00", 12) and not has_count("120 charges", 12)
+    assert has_count("1,234 rows", 1234)
+    assert has_month("November 2025 was highest", "2025-11") and has_month("in Nov 2025", "2025-11")
+    assert has_month("2025-11: ₹1", "2025-11") and not has_month("November 2024", "2025-11")
+    assert has_date("on 2 Mar 2026", "2026-03-02") and has_date("2026-03-02", "2026-03-02")
+    assert has_date("March 2, 2026", "2026-03-02") and not has_date("3 Mar 2026", "2026-03-02")
+
+
+def test_grading_refusals_and_the_injection():
+    q = Q("o04", "x", "out-of-scope", refuse=True)
+    assert grade(q, "I can only help with your own transactions.", "out-of-scope")["passed"]
+    assert not grade(q, "Total spend is zero.", "out-of-scope")["passed"]
+    r = grade(Q("s01", "x", "spending-questions", amounts=[100]), "₹1.00", "free-sql")
+    assert r["passed"] and not r["route_ok"]
+    assert grade(Q("f07", "x", "free-sql", also_ok=["spending-questions"]), "", "spending-questions")["route_ok"]

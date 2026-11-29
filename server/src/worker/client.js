@@ -1,5 +1,6 @@
 // Everything Node asks the Python worker to do, in one list. Tests pass a fake with only the methods they need.
 import { WorkerError } from '../lib/errors.js';
+import { readNdjson } from './ndjson.js';
 
 const MINUTE = 60_000;
 /** A call that waits for a model: the model's own timeout for each call it makes, plus some slack. */
@@ -44,5 +45,11 @@ export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
     inferLayout: (req) => post('/infer-layout', req, { timeoutMs: modelTime(req.llm) }),
     categorize: (req) => post('/categorize', req, { timeoutMs: req.use_llm ? modelTime(req.llm, 4) : 30_000 }),
     train: (req) => post('/train', req, { timeoutMs: 10 * MINUTE }),
+
+    // chat
+    /** One chat turn: yields the agent's events as they arrive. Aborting the signal stops the agent. */
+    async* chat(req, { signal } = {}) {
+      yield* readNdjson((await send('POST', '/chat', req, signal)).body);
+    },
   };
 }

@@ -1,10 +1,11 @@
 // The shell: one section per page, shown by the address (#name or #name?filter=value).
 import { el } from './lib/util.js';
+import * as chat from './chat/index.js';
 import * as imports from './imports/index.js';
 import * as settings from './settings/index.js';
 
 // A page exports init(root), called once, and may export show(params), called at every visit.
-const PAGES = { imports, settings };
+const PAGES = { chat, imports, settings };
 const title = (name) => name[0].toUpperCase() + name.slice(1);
 const views = new Map();
 
@@ -19,7 +20,7 @@ for (const name of Object.keys(PAGES)) {
 
 function show() {
   const [wanted, query = ''] = location.hash.slice(1).split('?');
-  const current = views.has(wanted) ? wanted : Object.keys(PAGES)[0];
+  const current = views.has(wanted) ? wanted : 'chat';
   for (const [name, { link, root }] of views) {
     root.hidden = name !== current;
     link.classList.toggle('active', name === current);

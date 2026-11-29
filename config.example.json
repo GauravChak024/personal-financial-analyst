@@ -45,6 +45,7 @@
       "args": ["--embedding", "--pooling", "last", "-ngl", "0", "-c", "8192", "-ub", "8192", "-t", "4", "-np", "2"]
     }
   },
+  "budgets": { "chatToolCalls": 6, "chatSeconds": 60, "sqlTimeoutMs": 3000, "sqlRowLimit": 500 },
   "categorisation": {
     "_note": "Rules, then the trained model, then the LLM. Below a threshold, a row waits for you; so does every LLM answer until this many fixes exist.",
     "thresholds": { "model": 0.85, "llm": 0.7 },

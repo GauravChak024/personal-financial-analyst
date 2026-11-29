@@ -2,10 +2,22 @@
 
 **A private AI analyst for your own money: Indian bank and card statements, investments and income tax. It runs entirely on one laptop.**
 
-Work in progress. The aim: ask a question in plain words and get an answer whose every figure can be traced to your own statements, without any of it leaving the machine.
+Ask a question in plain words. Get an answer in about four seconds, with every figure traceable to a row, a query or a tested calculation.
+
+## Why it is different
+
+A 9B model understands questions well and does arithmetic badly. Most "chat with your data" apps hope for the best. This one never lets the
+model produce a number.
+
+| | How |
+|---|---|
+| **Numbers you can check** | The model only picks a tool and writes the sentence. SQL, calculators and tested engines compute. Code then checks that every amount in the answer came from a tool, and one click shows the rows and the query. |
+| **Your data stays with you** | The model, the search and the database all run on an 8 GB laptop GPU. A cloud model is off by default, and sees totals only when you ask it something. |
+| **Any bank's statement** | There is no parser per bank. The model works out a new layout once, from a sample with names and account numbers hidden. Nothing is saved until every balance follows from the one before. |
 
 ## What it does
 
+- **Chat** about your money. Questions no tool covers become SQL, on a read-only connection that can see only a few views.
 - **Import** CSV, Excel and PDF statements. Duplicates are skipped, and transfers between your own accounts are paired.
 - **Categorise** with your rules first, then a model trained on your corrections, then the LLM. Whatever is unsure waits for you.
 
@@ -16,6 +28,8 @@ browser  →  Node (data, money, rules)  →  Python (AI, PDFs, search)  →  ll
 ```
 
 Each choice, and what it was compared with, is in **[docs/DECISIONS.md](docs/DECISIONS.md)**.
+
+**Built with:** Python 3.14, FastAPI, LangGraph, MCP, FAISS, XGBoost · Node 24, Express, SQLite · llama.cpp with Qwen3.5-9B
 
 ## Run it
 
@@ -39,6 +53,15 @@ npm ci --prefix server
 
 Then `.\start.ps1`, open http://127.0.0.1:8700, and `.\stop.ps1` to stop.
 
+## How to
+
+| To | Do this |
+|---|---|
+| Add a statement | **Imports** → add an account, choose the file. Password-protected PDFs need an open copy first |
+| Fix a category | **Imports** → Review categories. Fix several at once, or turn a fix into a rule. Around 200 fixes train your own model |
+| See where a figure came from | Click the chip under the answer: the totals, the rows, and the SQL |
+| Change a setting | Copy the part you need from `config.example.json` to `config.json` |
+
 ## Test it
 
 ```powershell
@@ -53,6 +76,7 @@ npm test --prefix server
 
 - Everything listens on 127.0.0.1. Requests from other sites are refused, even through your own browser.
 - API keys are kept in Windows Credential Manager, never in a file, a log or the page.
+- Text in a statement or document is data, never an instruction, and the tools can only read.
 - Statements, the database and logs are never in git.
 
 ## More

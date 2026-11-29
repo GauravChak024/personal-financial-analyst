@@ -8,11 +8,15 @@ Run: .venv\\Scripts\\python -m uvicorn ai.worker:app --host 127.0.0.1 --port 870
 
 from __future__ import annotations
 
+import json
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from ai.agent.schemas import ChatRequest
+from ai.agent.service import run_chat
 from ai.categorize import cascade, training
 from ai.categorize.schemas import CategorizeRequest, TrainRequest
 from ai.errors import WorkerError
@@ -82,3 +86,13 @@ def _categorize(req: CategorizeRequest) -> dict:
 @app.post("/train")
 def _train(req: TrainRequest) -> dict:
     return training.train(req)
+
+
+# ── chat ─────────────────────────────────────────────────────────────────────
+@app.post("/chat")
+async def _chat(req: ChatRequest) -> StreamingResponse:
+    async def lines():  # one JSON event per line; if Node disconnects, the run is cancelled
+        async for event in run_chat(req):
+            yield json.dumps(event, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson")

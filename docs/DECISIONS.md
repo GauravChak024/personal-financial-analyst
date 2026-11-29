@@ -101,3 +101,32 @@ help. So its answer counts only for a merchant it was trained on; everything els
 
 **Chosen:** retraining holds back the most recent transactions, and the new version is used only if it does at least as well on them. **Instead of:** a random split, which leaks the
 future into training.
+
+## The agent
+
+### 14. LangGraph for the loop
+
+| | LangGraph | Own loop | Role-play agents (CrewAI) |
+|---|---|---|---|
+| Every step decided by code | yes | yes | no |
+| Saved state, streaming | built in | to build | partly |
+| Tokens on a 9B | one short context | same | several agents talking |
+
+**Why:** a small model needs a short, explicit path. **Would change if:** the graph stayed this simple forever; then a plain loop is less code.
+
+### 15. MCP for the tools
+
+**Chosen:** the tools live in Node, next to the data, and the agent reaches them over MCP. **Instead of:** functions inside the agent, which would give Python the database.
+**Why:** each tool is defined and checked once, for our agent and any other client. **Cost:** a protocol hop of a few milliseconds.
+
+### 16. Typed tools first, SQL second
+
+**Chosen:** common questions have a tool with checked arguments; only the rest becomes SQL. The SQL goes through a tokenizer check, then a separate process with a
+read-only connection, where SQLite itself refuses any table that isn't allowed. **Why two guards:** the first gives the model an error it can act on, the second can't be
+talked around.
+
+### 17. Every figure is checked
+
+**Chosen:** after an answer is written, each amount and count must be in a tool result, or be a sum or difference of a few of them. One retry, then a visible warning.
+**Instead of:** asking a second model, which costs seconds and can be wrong the same way.
+**Cost:** it proves a figure came from the data, not that it answers the question. The evals cover that.

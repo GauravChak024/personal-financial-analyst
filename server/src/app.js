@@ -5,31 +5,45 @@ import { errorHandler } from './http/errors.js';
 import { createWorkerClient, workerBaseUrl } from './worker/client.js';
 import { createCategoriser } from './categorise/service.js';
 import { categoriseRouter } from './categorise/routes.js';
+import { chatRouter } from './chat/routes.js';
+import { createChatService } from './chat/service.js';
+import { createLlmGate } from './chat/llm-gate.js';
+import { createTitleClient } from './chat/title-client.js';
+import { createFinanceTools } from './chat/tools/index.js';
 import { ROOT } from './config.js';
 import { localOnly } from './http/security.js';
 import { importRouter } from './import/routes.js';
+import { mcpRouter } from './mcp/routes.js';
 import { createProvidersRepo, seedDefaults } from './providers/repo.js';
 import { testProvider } from './providers/test.js';
 import { settingsRouter } from './settings/routes.js';
 
 /** The optional arguments are for tests. A fake worker switches off every feature whose method it doesn't have. */
-export function createApp({ db, secrets, cfg, worker = null, tester = testProvider, listModels }) {
+export function createApp({ db, secrets, cfg, worker = null, tester = testProvider, listModels, titleClient }) {
+  const titles = titleClient === undefined && !worker ? createTitleClient() : titleClient ?? null;
   worker ??= createWorkerClient({ baseUrl: workerBaseUrl(cfg) });
+  // One clock for every "today". PFA_TODAY pins it for the eval instance.
+  const now = cfg.app?.today ? () => Date.parse(`${cfg.app.today}T12:00:00+05:30`) : () => Date.now();
   const uploadsDir = cfg.import?.uploadsDir ?? join(ROOT, 'data', 'uploads');
+  const gate = createLlmGate();   // one model, so a chat goes before background work
 
   const providers = createProvidersRepo(db, secrets);
   seedDefaults(providers, cfg);
-  const categoriser = createCategoriser({ db, cfg, providers, worker });
+  const categoriser = createCategoriser({ db, cfg, providers, worker, gate });
+  const tools = createFinanceTools({ db, cfg, now });
+  const chat = createChatService({ db, cfg, providers, gate, worker, titleClient: titles, now });
 
   const app = express();
   app.disable('x-powered-by');
   app.use(localOnly(cfg));
   app.use(express.json({ limit: '1mb' }));
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.use(mcpRouter({ tools, contextOptions: { turnPrivacy: chat.turnPrivacy, outsideClientsGetRows: cfg.mcp?.outsideClientsGetRows ?? false } }));
 
   app.use('/api/settings', settingsRouter({ providers, tester, listModels }));
   app.use('/api', importRouter({ db, providers, worker, uploadsDir, onCommitted: categoriser.afterImport }));
   app.use('/api', categoriseRouter({ db, categoriser }));
+  app.use('/api', chatRouter({ chat, evidence: tools.evidence }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
   // no-cache = ask every time, so an updated page never runs with an old stylesheet

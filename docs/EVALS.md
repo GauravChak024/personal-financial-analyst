@@ -2,6 +2,12 @@
 
 Everything here is on made-up data with known answers, graded by code, on the local Qwen3.5-9B (4-bit) and a laptop RTX 5070 with 8 GB, unless it says otherwise.
 
+| Suite | Run | Result |
+|---|---|---|
+| Statement layouts | `python -m evals.synthetic.layout_eval` | 11 of 11 files, 7 of them layouts it had never seen |
+| Categories | `python -m evals.categorise.run` | 100% on known merchants, 87% on new ones |
+| Chat: spending, single transactions, SQL | `python -m evals.chat.run` | 48 of 48 questions |
+
 ## Choosing the context length
 
 Speed at real depth, without a prompt cache. The desktop itself uses about 0.8 GB.
@@ -41,3 +47,13 @@ The last month of the year, trained on the eleven before it, three made-up years
 | **Both, XGBoost trusted only on merchants it knows** | **100%** | **86.8%** | 80% |
 
 "New merchants" replaces every name with one the training year never had. It is the honest column: made-up merchants repeat a lot.
+
+## Chat
+
+Every question has an answer computed from the data by separate code: the figure, the count, the month. The skill it should pick is graded too. Median 3.5 s without thinking.
+New features bring their own questions.
+
+**Thinking** is worth it only for SQL: 78% right without, 100% with, for 6 more seconds. Everything else runs without.
+
+**What the evals caught that reading the code didn't:** the agent and the database disagreed about today's date; an optional search text arrived as an empty string and was refused three
+times in a row.

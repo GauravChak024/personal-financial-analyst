@@ -10,11 +10,14 @@
   "scripts": {
     "start": "node src/main.js",
     "pretest": "node test/prepare.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "seed:synthetic": "node scripts/seed-synthetic.js"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32",
     "@napi-rs/keyring": "2.1",
     "express": "5.3",
-    "multer": "2.5"
+    "multer": "2.5",
+    "zod": "4.6"
   }
 }
