@@ -1,5 +1,6 @@
 // What the model sees of each tool: name, description, arguments. Written for a small model: what it's for, when to use it.
 import * as z from 'zod';
+import { TAX_TOOL_SPECS } from '../../tax/tool-specs.js';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a date as YYYY-MM-DD');
 const direction = z.enum(['out', 'in']);
@@ -50,7 +51,7 @@ export const TOOL_SPECS = {
   },
   run_sql: {
     description: 'Run one read-only SQL SELECT (SQLite) over the views v_transactions, v_monthly_category, ' +
-      'v_merchants, v_accounts, for questions the other tools can\'t answer. ' +
+      'v_merchants, v_accounts, v_capital_gains, v_holdings, for questions the other tools can\'t answer. ' +
       'Call get_schema first. Money columns ' +
       'are integer paise: name money results *_paise (e.g. SUM(amount_paise) AS spent_paise) and a rupee string ' +
       'column is added for each. On an error, read the message, fix the SQL and try again.',
@@ -58,6 +59,7 @@ export const TOOL_SPECS = {
       sql: z.string().min(1).max(8000).describe('one SELECT or WITH … SELECT statement'),
     },
   },
+  ...TAX_TOOL_SPECS,   // tax_calc, tax_check, capital_gains, get_rules (tax/tool-specs.js)
   list_categories: {
     description: 'All categories with their group and kind (expense, income, investment, transfer, other).',
     shape: {},

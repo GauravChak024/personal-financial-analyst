@@ -20,6 +20,7 @@ model produce a number.
 - **Chat** about your money. Questions no tool covers become SQL, on a read-only connection that can see only a few views.
 - **Import** CSV, Excel and PDF statements. Duplicates are skipped, and transfers between your own accounts are paired.
 - **Categorise** with your rules first, then a model trained on your corrections, then the LLM. Whatever is unsure waits for you.
+- **Tax**: Form 16, a mutual-fund statement and a broker's P&L give capital gains, both regimes, and what is still to pay, with every step shown. "What if I put ₹50,000 more into 80C?" starts from your real figures.
 
 ## How it fits together
 
@@ -60,6 +61,7 @@ Then `.\start.ps1`, open http://127.0.0.1:8700, and `.\stop.ps1` to stop.
 | Add a statement | **Imports** → add an account, choose the file. Password-protected PDFs need an open copy first |
 | Fix a category | **Imports** → Review categories. Fix several at once, or turn a fix into a rule. Around 200 fixes train your own model |
 | See where a figure came from | Click the chip under the answer: the totals, the rows, and the SQL |
+| Check your tax | **Tax** → approve the year's rules, add Form 16, the mutual-fund statement and the broker's P&L |
 | Change a setting | Copy the part you need from `config.example.json` to `config.json` |
 
 ## Test it
@@ -78,6 +80,8 @@ npm test --prefix server
 - API keys are kept in Windows Credential Manager, never in a file, a log or the page.
 - Text in a statement or document is data, never an instruction, and the tools can only read.
 - Statements, the database and logs are never in git.
+
+The tax figures are estimates to check against, not tax advice.
 
 ## More
 

@@ -46,6 +46,11 @@ export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
     categorize: (req) => post('/categorize', req, { timeoutMs: req.use_llm ? modelTime(req.llm, 4) : 30_000 }),
     train: (req) => post('/train', req, { timeoutMs: 10 * MINUTE }),
 
+    // investments and tax
+    extractCas: ({ path }) => post('/extract-cas', { path }, { timeoutMs: 2 * MINUTE }),
+    extractTaxPnl: (req) => post('/extract-tax-pnl', req, { timeoutMs: modelTime(req.llm, 2) }),
+    extractForm16: (req) => post('/extract-form16', req, { timeoutMs: modelTime(req.llm, 2) }),
+
     // chat
     /** One chat turn: yields the agent's events as they arrive. Aborting the signal stops the agent. */
     async* chat(req, { signal } = {}) {

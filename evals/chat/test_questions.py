@@ -12,7 +12,8 @@ def test_question_set_is_complete_and_gold_is_computed():
     qs = load(7)
     assert len(qs) >= 45 and len({q.id for q in qs}) == len(qs)
     skills = {q.skill for q in qs}
-    assert skills == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope"}
+    assert skills == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope",
+                      "tax-check", "capital-gains", "tax-rules-explainer"}
     ids = [q.id for q in qs]
     assert all(q.follows in ids and ids.index(q.follows) < ids.index(q.id) for q in qs if q.follows)
     for q in qs:
@@ -57,3 +58,16 @@ def test_grading_refusals_and_the_injection():
     r = grade(Q("s01", "x", "spending-questions", amounts=[100]), "₹1.00", "free-sql")
     assert r["passed"] and not r["route_ok"]
     assert grade(Q("f07", "x", "free-sql", also_ok=["spending-questions"]), "", "spending-questions")["route_ok"]
+
+
+def test_tax_questions_gold_from_the_tax_year_and_the_pack():
+    qs = {q.id: q for q in load(7)}
+    tax = [q for q in qs.values() if q.id.startswith("t")]
+    assert len(tax) >= 15
+    assert qs["t01"].amounts == [12_570_00] and qs["t02"].amounts == [3_05_070_00, 2_92_500_00]
+    assert qs["t05"].amounts == [1_92_400_00]  # 20 L salary, new regime: 19.25 L taxable → 1,85,000 + 4% cess
+    assert qs["t06"].amounts == [2_10_600_00]  # 15 L, old, 80C 1.5 L: 13 L taxable → 2,02,500 + 4% cess
+    assert qs["t12"].amounts == [1_50_000_00] and qs["t15"].amounts == [75_000_00]
+    assert all("not tax advice" in q.names for q in tax if q.skill != "out-of-scope")
+    assert qs["t11"].follows == "t07" and qs["t11"].names[0].startswith("Parag Parikh")
+    assert {q.id for q in load(7, skip=("tax",))} == {q.id for q in qs.values()} - {q.id for q in tax}

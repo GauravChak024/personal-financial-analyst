@@ -7,6 +7,7 @@ Everything here is on made-up data with known answers, graded by code, on the lo
 | Statement layouts | `python -m evals.synthetic.layout_eval` | 11 of 11 files, 7 of them layouts it had never seen |
 | Categories | `python -m evals.categorise.run` | 100% on known merchants, 87% on new ones |
 | Chat: spending, single transactions, SQL | `python -m evals.chat.run` | 48 of 48 questions |
+| Chat: tax | the same | 19 of 19 |
 
 ## Choosing the context length
 
@@ -57,3 +58,7 @@ New features bring their own questions.
 
 **What the evals caught that reading the code didn't:** the agent and the database disagreed about today's date; an optional search text arrived as an empty string and was refused three
 times in a row.
+
+## Tax
+
+The made-up year ends with ₹12,570 still to pay. The app, a separate Python calculator and the test files agree to the rupee, on 45 of the 45 official examples in scope.

@@ -13,10 +13,17 @@ import { createFinanceTools } from './chat/tools/index.js';
 import { ROOT } from './config.js';
 import { localOnly } from './http/security.js';
 import { importRouter } from './import/routes.js';
+import { investmentsRouter } from './investments/routes.js';
+import { createInvestmentsService } from './investments/service.js';
+import { todayIst } from './lib/dates.js';
 import { mcpRouter } from './mcp/routes.js';
 import { createProvidersRepo, seedDefaults } from './providers/repo.js';
 import { testProvider } from './providers/test.js';
 import { settingsRouter } from './settings/routes.js';
+import { createRulesService } from './tax/rules.js';
+import { taxRouter } from './tax/routes.js';
+import { createTaxService } from './tax/service.js';
+import { createTaxToolHandlers } from './tax/tools.js';
 
 /** The optional arguments are for tests. A fake worker switches off every feature whose method it doesn't have. */
 export function createApp({ db, secrets, cfg, worker = null, tester = testProvider, listModels, titleClient }) {
@@ -25,12 +32,16 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   // One clock for every "today". PFA_TODAY pins it for the eval instance.
   const now = cfg.app?.today ? () => Date.parse(`${cfg.app.today}T12:00:00+05:30`) : () => Date.now();
   const uploadsDir = cfg.import?.uploadsDir ?? join(ROOT, 'data', 'uploads');
+  const rulesDir = cfg.tax?.rulesDir ?? join(ROOT, 'rules');
   const gate = createLlmGate();   // one model, so a chat goes before background work
 
   const providers = createProvidersRepo(db, secrets);
   seedDefaults(providers, cfg);
   const categoriser = createCategoriser({ db, cfg, providers, worker, gate });
-  const tools = createFinanceTools({ db, cfg, now });
+  const rules = createRulesService({ db, rulesDir });
+  const investments = createInvestmentsService({ db, providers, rules, worker, uploadsDir });
+  const tax = createTaxService({ db, rules, investments });
+  const tools = createFinanceTools({ db, cfg, now, tax: createTaxToolHandlers({ rules, tax, investments, now }) });
   const chat = createChatService({ db, cfg, providers, gate, worker, titleClient: titles, now });
 
   const app = express();
@@ -40,9 +51,12 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
   app.use(mcpRouter({ tools, contextOptions: { turnPrivacy: chat.turnPrivacy, outsideClientsGetRows: cfg.mcp?.outsideClientsGetRows ?? false } }));
 
+  app.get('/api/today', (_req, res) => res.json({ today: todayIst(now()) }));
   app.use('/api/settings', settingsRouter({ providers, tester, listModels }));
   app.use('/api', importRouter({ db, providers, worker, uploadsDir, onCommitted: categoriser.afterImport }));
   app.use('/api', categoriseRouter({ db, categoriser }));
+  app.use('/api', taxRouter({ rules, tax, now, onApproved: investments.reclassify }));
+  app.use('/api', investmentsRouter({ investments }));
   app.use('/api', chatRouter({ chat, evidence: tools.evidence }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 

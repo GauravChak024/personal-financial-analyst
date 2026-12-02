@@ -27,6 +27,19 @@ test('PFA_WORKER_PORT points a second instance at its own worker (its own knowle
   assert.throws(() => applyEnv(structuredClone(loadConfig()), { PFA_WORKER_PORT: '0' }), /PFA_WORKER_PORT: not a port/);
 });
 
+test('the pages get the same pinned date, for the tax year they open on', async () => {
+  const { createApp } = await import('../src/app.js');
+  const { memorySecrets } = await import('../src/secrets.js');
+  const { chatDb } = await import('./chat-fixtures.js');
+  const cfg = applyEnv(structuredClone(loadConfig()), { PFA_TODAY: '2026-03-31' });
+  const app = createApp({ db: chatDb().db, secrets: memorySecrets(), cfg, worker: {} });
+  const server = await new Promise((res) => { const s = app.listen(0, '127.0.0.1', () => res(s)); });
+  cfg.app.port = server.address().port;
+  const body = await fetch(`http://127.0.0.1:${cfg.app.port}/api/today`).then((r) => r.json());
+  server.close();
+  assert.deepEqual(body, { today: '2026-03-31' });
+});
+
 test('PFA_TODAY pins "today" for an eval instance: the agent request and get_schema agree', async () => {
   const { memorySecrets } = await import('../src/secrets.js');
   const { createApp } = await import('../src/app.js');

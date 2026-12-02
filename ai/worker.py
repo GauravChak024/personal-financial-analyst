@@ -21,6 +21,10 @@ from ai.categorize import cascade, training
 from ai.categorize.schemas import CategorizeRequest, TrainRequest
 from ai.errors import WorkerError
 from ai.extract.extractor import extract_file
+from ai.invest.cas import extract_cas
+from ai.invest.form16 import extract_form16
+from ai.invest.pnl_profile import PnlProfile
+from ai.invest.tax_pnl import extract_tax_pnl
 from ai.layout.infer import infer_layout
 from ai.llm import LLMConfig
 
@@ -55,6 +59,14 @@ class FileRequest(BaseModel):
     path: str
 
 
+class ModelFileRequest(FileRequest):
+    llm: LLMConfig
+
+
+class TaxPnlRequest(ModelFileRequest):
+    profile: PnlProfile | None = None  # the layout of an earlier file from the same broker
+
+
 class InferLayoutRequest(BaseModel):
     rows: list[list[str | None]]
     header_guess: int = Field(ge=0)
@@ -86,6 +98,22 @@ def _categorize(req: CategorizeRequest) -> dict:
 @app.post("/train")
 def _train(req: TrainRequest) -> dict:
     return training.train(req)
+
+
+# ── investments and tax ──────────────────────────────────────────────────────
+@app.post("/extract-cas")
+def _extract_cas(req: FileRequest) -> dict:
+    return extract_cas(req.path)
+
+
+@app.post("/extract-tax-pnl")
+def _extract_tax_pnl(req: TaxPnlRequest) -> dict:
+    return extract_tax_pnl(req.path, req.llm, req.profile)
+
+
+@app.post("/extract-form16")
+def _extract_form16(req: ModelFileRequest) -> dict:
+    return extract_form16(req.path, req.llm)
 
 
 # ── chat ─────────────────────────────────────────────────────────────────────

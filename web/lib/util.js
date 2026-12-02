@@ -67,3 +67,13 @@ export const money = (paise) => (paise === null || paise === undefined ? '—' :
 export const modelName = (m) => (/\.gguf$/i.test(m) ? m.split(/[\\/]/).at(-1).replace(/(-Q\d\w*)?\.gguf$/i, '') : m);
 export const when = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 export const plural = (n, word) => `${n.toLocaleString('en-IN')} ${word}${n === 1 ? '' : 's'}`;
+
+let today = new Date().toISOString().slice(0, 10);
+/** The server's date, which the demo fixes to the end of its made-up year. */
+export async function loadToday() { ({ today } = await api('GET', '/api/today')); }
+
+/** The tax year of today, or some years before it: taxYear(1) is last year's. */
+export function taxYear(back = 0) {
+  const [year, month] = today.split('-').map(Number), y = year - (month < 4 ? 1 : 0) - back;
+  return `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
+}

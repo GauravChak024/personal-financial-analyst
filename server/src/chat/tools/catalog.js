@@ -13,6 +13,11 @@ const VIEW_NOTES = {
   v_merchants: 'Spend per counterparty (merchant or person) and category, transfers left out, with first and last date.',
   v_accounts: 'Your accounts with their data range, transaction_count and latest printed balance (balance_paise; ' +
     'NULL for card exports without a running balance).',
+  v_capital_gains: 'One row per capital-gains lot (shares from a broker P&L, mutual funds matched FIFO from a CAS) with ' +
+    'tax_year, term (short/long), head (stcg_111a, ltcg_112a, stcg_slab, ltcg_other), section and gain_paise after ' +
+    'grandfathering. Per lot only: for taxable totals after set-off and the 112A exemption use the capital_gains tool.',
+  v_holdings: 'Mutual-fund and demat holdings as of the latest CAS: units, valuation_paise, cost_paise (FIFO, when ' +
+    'known), unrealised_paise.',
 };
 
 export const EXAMPLE_SQL = [

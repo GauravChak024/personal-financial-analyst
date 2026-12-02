@@ -106,7 +106,8 @@ test('run_sql: guarded, with a rupee column next to each *_paise column', async 
 test('get_schema: views, categories, accounts, data range, today (IST); every example SQL passes the guard', async () => {
   const { tools } = setup();
   const s = await tools.call('get_schema');
-  assert.deepEqual(s.views.map((v) => v.name), ['v_transactions', 'v_monthly_category', 'v_merchants', 'v_accounts']);
+  assert.deepEqual(s.views.map((v) => v.name), ['v_transactions', 'v_monthly_category', 'v_merchants', 'v_accounts',
+    'v_capital_gains', 'v_holdings']);
   assert.ok(s.views[1].columns.includes('category_group'));
   assert.ok(s.categories_by_group['Food & drink'].includes('Food delivery'));
   assert.deepEqual([s.today, s.financial_year.label, s.data.first_date, s.data.last_date], ['2026-12-12', '2026-27', '2026-01-05', '2026-03-31']);

@@ -44,7 +44,7 @@ test('text check: escape attempts are refused with a message the agent can act o
 test('authorizer: only the views, their base tables and allowlisted functions; nothing else prepares', () => {
   const { db } = chatDb();
   const baseTables = baseTablesOf(db);
-  assert.deepEqual([...baseTables].sort(), ['accounts', 'categories', 'transactions']);
+  assert.deepEqual([...baseTables].sort(), ['accounts', 'categories', 'cg_lots', 'holdings', 'investment_imports', 'transactions']);
   db.setAuthorizer(sqlAuthorizer({ baseTables }));
   for (const v of AGENT_VIEWS) db.prepare(`SELECT * FROM ${v}`);
   db.prepare(`SELECT strftime('%Y', date), SUM(amount_paise), ROW_NUMBER() OVER (ORDER BY date) FROM v_transactions GROUP BY date`);

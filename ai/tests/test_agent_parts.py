@@ -15,7 +15,8 @@ TOOL_TEXT = json.dumps({"rows": [{"key": "Food delivery", "amount_paise": 123450
 
 def test_skills_load_with_tools_and_thinking():
     s = skills.load_all()
-    assert set(s) == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope"}
+    assert set(s) == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope",
+                      "tax-check", "capital-gains", "tax-rules-explainer"}
     assert s["free-sql"].thinking and "run_sql" in s["free-sql"].tools
     assert s["explain-app"].tools == () and s["out-of-scope"].tools == ()
     assert all(sk.description and sk.body for sk in s.values())

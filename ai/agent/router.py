@@ -22,6 +22,14 @@ Choosing between the data skills:
 - free-sql only when one breakdown can't answer it: a value per month across months, comparing two periods,
   averages over months, rankings within each group, streaks, price changes over time.
 
+Tax questions (all estimates from the rules pack):
+- tax-check: the user's own tax, shortfall or refund, which regime is better for them, and what-ifs with stated
+  amounts ("tax on a 20 lakh salary", "what if I put 50,000 more into 80C").
+- capital-gains: gains or losses from selling funds or shares, short/long term, LTCG, exemption, which fund gained.
+- tax-rules-explainer: how a rule works (slabs, 87A, limits, holding periods, section names), no personal figures.
+- Money spent on tax-saving investments, insurance or rent is spending (spending-questions), not tax.
+- "Which fund should I buy to save tax" is advice: out-of-scope.
+
 thinking: true only for free-sql questions; false for everything else.
 
 Examples:
@@ -32,6 +40,10 @@ Examples:
 "how did my grocery spending change each month this year" → free-sql, true
 "which credit card should I get to save on food" → out-of-scope, false
 "how does categorisation work here" → explain-app, false
+"how much tax do I still owe for 2025-26" → tax-check, false
+"is the old or new regime better for me" → tax-check, false
+"what are my capital gains this year" → capital-gains, false
+"what is the 80C limit" → tax-rules-explainer, false
 "how much did I put into tax-saving investments this year" → spending-questions, false
 "should I buy Nifty 50 index funds" → out-of-scope, false
 "how much rent did I pay last month" → spending-questions, false

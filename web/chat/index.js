@@ -10,7 +10,7 @@ const SUGGESTIONS = [
   'How much did I spend on food delivery in the last 3 months?',
   'What did I spend last month, by category?',
   'List my card payments over ₹5,000 this year',
-  'Which month did I spend the most on groceries?',
+  'Will I have to pay more tax this year?',
 ];
 
 const ui = {};

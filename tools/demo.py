@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 APP, WORKER_PORT = "http://127.0.0.1:8710", 8721
 DATA = ROOT / "data" / "synthetic"
+TAX_FILES = ROOT / "evals" / "synthetic" / "out" / "seed7" / "tax"
 ENV = {**os.environ, "PFA_TODAY": "2026-03-31", "PFA_DATA_DIR": str(DATA), "PFA_PORT": "8710", "PFA_WORKER_PORT": str(WORKER_PORT)}
 
 
@@ -47,15 +48,31 @@ def wait_for(url: str, seconds: int = 60) -> None:
     raise SystemExit(f"{url} did not start: see logs/")
 
 
+def add_tax_papers(app: httpx.Client) -> None:
+    for year in ("2024-25", "2025-26", "2026-27"):
+        app.post(f"/api/tax/rules/{year}/approve").raise_for_status()
+    for name, kind in (("cas.pdf", "cas"), ("broker_pnl.xlsx", "broker_pnl"), ("form16.pdf", "form16")):
+        app.post("/api/investments/import", data={"kind": kind}, files={"file": (name, (TAX_FILES / name).read_bytes())}).raise_for_status()
+
+
+def fill() -> None:
+    """What the statements don't hold: the tax papers."""
+    with httpx.Client(base_url=APP, timeout=180) as app:
+        add_tax_papers(app)
+        print("tax still to pay:", app.get("/api/tax/check", params={"year": "2025-26"}).json()["payable"], "(should be 12570)")
+    print(f"ready: {APP}")
+
+
 def start() -> None:
     stop()
-    subprocess.run([sys.executable, "-m", "evals.synthetic.generate"], cwd=ROOT, check=True)   # the statements, as files
+    # statements and tax papers, as files
+    subprocess.run([sys.executable, "-X", "utf8", "-m", "evals.synthetic.tax_year"], cwd=ROOT, check=True)
     subprocess.run(["node", "scripts/seed-synthetic.js"], cwd=ROOT / "server", check=True)
     spawn("eval-worker", [sys.executable, "-m", "uvicorn", "ai.worker:app", "--host", "127.0.0.1", "--port", str(WORKER_PORT)])
     spawn("eval-server", ["node", "server/src/main.js"])
     wait_for(f"http://127.0.0.1:{WORKER_PORT}/health")
     wait_for(f"{APP}/health")
-    print(f"ready: {APP}")
+    fill()
 
 
 if __name__ == "__main__":

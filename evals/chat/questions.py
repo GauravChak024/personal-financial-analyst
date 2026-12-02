@@ -191,14 +191,17 @@ def build(truth_rows: list[dict]) -> list[Q]:
     return qs
 
 
-SETS = ()   # sets of questions that can be left out, one per feature
+SETS = ("tax",)   # the sets that can be left out
 
 
 def load(seed: int = 7, skip: Iterable[str] = ()) -> list[Q]:
     """Every question, less the sets in `skip`."""
+    from evals.chat import tax_questions
     from evals.lib.synthetic import ensure_synthetic
 
     out = ensure_synthetic(seed)
     rows = [json.loads(x) for x in Path(out / "truth.jsonl").read_text(encoding="utf-8").splitlines()]
-    loaders: dict = {}
+    loaders = {
+        "tax": lambda: tax_questions.load(out),
+    }
     return build(rows) + [q for name in SETS if name not in skip for q in loaders[name]()]

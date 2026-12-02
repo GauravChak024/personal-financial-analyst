@@ -130,3 +130,15 @@ talked around.
 **Chosen:** after an answer is written, each amount and count must be in a tool result, or be a sum or difference of a few of them. One retry, then a visible warning.
 **Instead of:** asking a second model, which costs seconds and can be wrong the same way.
 **Cost:** it proves a figure came from the data, not that it answers the question. The evals cover that.
+
+## Tax
+
+### 18. Tax is code, and the rules are data
+
+**Chosen:** slabs, rates and limits are JSON files per year with their own tests, taken from official text. A year is usable only after its tests pass and you approve it.
+**Instead of:** letting the model compute (wrong) or hard-coding the numbers (a code change every budget). **Check:** a second calculator in Python, written separately,
+must agree to the rupee.
+
+### 19. The model reads the papers, code checks them
+
+**Chosen:** a broker's file or a Form 16 is mapped by the model, and accepted only if its own totals add up.

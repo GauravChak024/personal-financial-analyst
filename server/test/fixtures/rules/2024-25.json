@@ -1,0 +1,498 @@
+{
+  "tax_year": "2024-25",
+  "act": "IT Act 1961",
+  "period": {
+    "from": "2024-04-01",
+    "to": "2025-03-31"
+  },
+  "sources": {
+    "fx": {
+      "title": "Test fixture (values as in the Finance Acts; not for real use)",
+      "url": "https://incometax.gov.in/",
+      "verified_on": "2026-12-12"
+    }
+  },
+  "rounding": {
+    "total_income_to": 10,
+    "tax_to": 10,
+    "source": "fx"
+  },
+  "cess": {
+    "rate_pct": 4,
+    "source": "fx"
+  },
+  "regimes": {
+    "new": {
+      "section": "115BAC",
+      "default": true,
+      "slabs": [
+        {
+          "upto": 300000,
+          "rate_pct": 0
+        },
+        {
+          "upto": 700000,
+          "rate_pct": 5
+        },
+        {
+          "upto": 1000000,
+          "rate_pct": 10
+        },
+        {
+          "upto": 1200000,
+          "rate_pct": 15
+        },
+        {
+          "upto": 1500000,
+          "rate_pct": 20
+        },
+        {
+          "upto": null,
+          "rate_pct": 30
+        }
+      ],
+      "standard_deduction_salary": 75000,
+      "professional_tax_allowed": false,
+      "exempt_allowances_allowed": false,
+      "rebate": {
+        "section": "87A",
+        "max_total_income": 700000,
+        "max_rebate": 25000,
+        "marginal_relief": true,
+        "not_against": [
+          "stcg_111a",
+          "ltcg_112a"
+        ],
+        "source": "fx"
+      },
+      "surcharge": [
+        {
+          "above": 5000000,
+          "rate_pct": 10
+        },
+        {
+          "above": 10000000,
+          "rate_pct": 15
+        },
+        {
+          "above": 20000000,
+          "rate_pct": 25
+        }
+      ],
+      "surcharge_cap_pct_special": 15,
+      "surcharge_marginal_relief": true,
+      "surcharge_special_incomes": [
+        "stcg_111a",
+        "ltcg_112a",
+        "ltcg_other",
+        "dividends"
+      ],
+      "deductions_allowed": [
+        "80CCD(2)",
+        "80CCH",
+        "24(b)_let_out"
+      ],
+      "deductions": {
+        "80CCD(2)": {
+          "limit_pct_of_salary": 14
+        },
+        "24(b)_let_out": {
+          "loss_set_off_against_other_heads": false
+        }
+      },
+      "source": "fx"
+    },
+    "old": {
+      "section": null,
+      "default": false,
+      "slabs_by_age": {
+        "below_60": [
+          {
+            "upto": 250000,
+            "rate_pct": 0
+          },
+          {
+            "upto": 500000,
+            "rate_pct": 5
+          },
+          {
+            "upto": 1000000,
+            "rate_pct": 20
+          },
+          {
+            "upto": null,
+            "rate_pct": 30
+          }
+        ],
+        "60_to_80": [
+          {
+            "upto": 300000,
+            "rate_pct": 0
+          },
+          {
+            "upto": 500000,
+            "rate_pct": 5
+          },
+          {
+            "upto": 1000000,
+            "rate_pct": 20
+          },
+          {
+            "upto": null,
+            "rate_pct": 30
+          }
+        ],
+        "80_plus": [
+          {
+            "upto": 500000,
+            "rate_pct": 0
+          },
+          {
+            "upto": 1000000,
+            "rate_pct": 20
+          },
+          {
+            "upto": null,
+            "rate_pct": 30
+          }
+        ]
+      },
+      "standard_deduction_salary": 50000,
+      "professional_tax_allowed": true,
+      "exempt_allowances_allowed": true,
+      "rebate": {
+        "section": "87A",
+        "max_total_income": 500000,
+        "max_rebate": 12500,
+        "marginal_relief": false,
+        "not_against": [
+          "ltcg_112a"
+        ],
+        "source": "fx"
+      },
+      "surcharge": [
+        {
+          "above": 5000000,
+          "rate_pct": 10
+        },
+        {
+          "above": 10000000,
+          "rate_pct": 15
+        },
+        {
+          "above": 20000000,
+          "rate_pct": 25
+        },
+        {
+          "above": 50000000,
+          "rate_pct": 37
+        }
+      ],
+      "surcharge_cap_pct_special": 15,
+      "surcharge_marginal_relief": true,
+      "surcharge_special_incomes": [
+        "stcg_111a",
+        "ltcg_112a",
+        "ltcg_other",
+        "dividends"
+      ],
+      "deductions": {
+        "80C": {
+          "limit": 150000
+        },
+        "80CCD(1B)": {
+          "limit": 50000
+        },
+        "80CCD(2)": {
+          "limit_pct_of_salary": 10
+        },
+        "80D": {
+          "self_limit": 25000,
+          "self_senior_limit": 50000,
+          "parents_limit": 25000,
+          "parents_senior_limit": 50000
+        },
+        "80TTA": {
+          "limit": 10000,
+          "for_age_bands": [
+            "below_60"
+          ]
+        },
+        "80TTB": {
+          "limit": 50000,
+          "for_age_bands": [
+            "60_to_80",
+            "80_plus"
+          ]
+        },
+        "24(b)_self_occupied": {
+          "limit": 200000
+        },
+        "24(b)_let_out": {
+          "loss_set_off_against_other_heads_limit": 200000
+        }
+      },
+      "source": "fx"
+    }
+  },
+  "capital_gains": [
+    {
+      "asset_class": "listed_equity",
+      "effective": {
+        "from": "2018-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 15,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 10,
+        "exemption": 100000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "equity_mf",
+      "effective": {
+        "from": "2018-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 15,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 10,
+        "exemption": 100000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "listed_equity",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 20,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 12.5,
+        "exemption": 125000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "equity_mf",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 20,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 12.5,
+        "exemption": 125000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "specified_mf",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": null,
+      "acquired_on_or_after": "2023-04-01",
+      "stcg": {
+        "section": "50AA",
+        "rate_pct": null
+      },
+      "ltcg": null,
+      "source": "fx"
+    },
+    {
+      "asset_class": "debt_mf_other",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "gold",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "unlisted",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "property",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "other",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "fx"
+    },
+    {
+      "asset_class": "listed_bond",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "fx"
+    }
+  ],
+  "sections": {
+    "80C": {
+      "ita_2025": "123"
+    },
+    "87A": {
+      "ita_2025": "156"
+    }
+  },
+  "tests": [
+    {
+      "name": "new: 7 lakh is nil",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 700000
+        }
+      },
+      "expected": {
+        "slab_tax": 20000,
+        "rebate": 20000,
+        "total_tax": 0
+      },
+      "source": "fx"
+    },
+    {
+      "name": "new: 10 lakh",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 1000000
+        }
+      },
+      "expected": {
+        "slab_tax": 50000,
+        "total_tax": 52000
+      },
+      "source": "fx"
+    }
+  ]
+}

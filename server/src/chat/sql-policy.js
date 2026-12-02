@@ -2,7 +2,8 @@
 import { constants as C } from 'node:sqlite';
 
 /** The views the agent may read. */
-export const AGENT_VIEWS = ['v_transactions', 'v_monthly_category', 'v_merchants', 'v_accounts'];
+export const AGENT_VIEWS = ['v_transactions', 'v_monthly_category', 'v_merchants', 'v_accounts',
+  'v_capital_gains', 'v_holdings'];
 
 /** Built-in SQL functions a read-only analytical query needs. Anything else is refused. */
 const SQL_FUNCTIONS = new Set([

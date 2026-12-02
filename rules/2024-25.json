@@ -1,0 +1,888 @@
+{
+  "tax_year": "2024-25",
+  "assessment_year": "2025-26",
+  "act": "Income-tax Act, 1961",
+  "period": {
+    "from": "2024-04-01",
+    "to": "2025-03-31"
+  },
+  "pack_version": 1,
+  "sources": {
+    "budget_speech_2025": {
+      "title": "Budget 2025-26 speech, Annexure to Part B: new-regime slabs, rebate up to Rs 12,00,000 with marginal relief, tax-benefit table (printed page 47)",
+      "url": "https://www.indiabudget.gov.in/budget2025-26/doc/budget_speech.pdf",
+      "verified_on": "2026-12-12"
+    },
+    "cbdt_cg_faq_2024": {
+      "title": "PIB 24 Jul 2024: CBDT FAQs on the new capital gains regime (from 23.7.2024: holding 12 months listed / 24 months others; 111A 20%; 112A 12.5% with Rs 1.25 lakh exemption; other LTCG 12.5% without indexation)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2036604",
+      "verified_on": "2026-12-12"
+    },
+    "itd_rates_10y": {
+      "title": "Income Tax Department, Tax Reference Tables: income-tax rates for individuals and HUFs for the last ten assessment years (as amended by Finance Act, 2026)",
+      "url": "https://www.incometaxindia.gov.in/charts-tables",
+      "verified_on": "2026-12-12"
+    },
+    "cbdt_faq_computation": {
+      "title": "CBDT FAQs on computation of tax (rebate caps, marginal relief, rounding of total income and tax)",
+      "url": "https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-computation-of-tax",
+      "verified_on": "2026-12-12"
+    },
+    "pib_2024_summary": {
+      "title": "PIB 23 Jul 2024: Summary of the Union Budget 2024-25 (new-regime slabs 3/7/10/12/15 lakh; standard deduction Rs 75,000 in the new regime)",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2035618",
+      "verified_on": "2026-12-12"
+    }
+  },
+  "unverified": [
+    "rounding to the nearest Rs 10 (sections 288A/288B): long-standing law, sections not re-read",
+    "regimes.new.rebate.max_rebate 25000 (Finance Act 2023 cap; never binds: tax at Rs 7 lakh is Rs 20,000) — threshold Rs 7 lakh is from the Budget 2025 speech",
+    "regimes.new.rebate.not_against stcg_111a (the department's position; litigated in 2024-25)",
+    "regimes.new.deductions 80CCD(2) 14% for all employers from 2024-25 (Budget July 2024)",
+    "capital_gains before 2024-07-23 for non-equity assets: 36-month holding (gold, debt funds, other) and 20% with indexation (indexation is not computed: such lots are flagged for review); listed bonds 10%"
+  ],
+  "rounding": {
+    "total_income_to": 10,
+    "tax_to": 10,
+    "source": "cbdt_faq_computation"
+  },
+  "cess": {
+    "name": "Health and Education Cess",
+    "rate_pct": 4,
+    "on": "income-tax plus surcharge",
+    "source": "itd_rates_10y"
+  },
+  "regimes": {
+    "new": {
+      "section": "115BAC",
+      "default": true,
+      "slabs": [
+        {
+          "upto": 300000,
+          "rate_pct": 0
+        },
+        {
+          "upto": 700000,
+          "rate_pct": 5
+        },
+        {
+          "upto": 1000000,
+          "rate_pct": 10
+        },
+        {
+          "upto": 1200000,
+          "rate_pct": 15
+        },
+        {
+          "upto": 1500000,
+          "rate_pct": 20
+        },
+        {
+          "upto": null,
+          "rate_pct": 30
+        }
+      ],
+      "slabs_same_for_all_ages": true,
+      "standard_deduction_salary": 75000,
+      "rebate": {
+        "section": "87A",
+        "resident_individual_only": true,
+        "max_total_income": 700000,
+        "max_rebate": 25000,
+        "marginal_relief": true,
+        "not_against": [
+          "stcg_111a",
+          "ltcg_112a"
+        ],
+        "source": "budget_speech_2025"
+      },
+      "surcharge": [
+        {
+          "above": 5000000,
+          "rate_pct": 10
+        },
+        {
+          "above": 10000000,
+          "rate_pct": 15
+        },
+        {
+          "above": 20000000,
+          "rate_pct": 25
+        }
+      ],
+      "surcharge_cap_pct_special": 15,
+      "surcharge_special_incomes": [
+        "stcg_111a",
+        "ltcg_112a",
+        "ltcg_other",
+        "dividends"
+      ],
+      "surcharge_marginal_relief": true,
+      "deductions_allowed": [
+        "80CCD(2)",
+        "80CCH",
+        "24(b)_let_out"
+      ],
+      "source": "itd_rates_10y",
+      "professional_tax_allowed": false,
+      "exempt_allowances_allowed": false,
+      "deductions": {
+        "80CCD(2)": {
+          "limit_pct_of_salary": 14
+        },
+        "80CCH": {
+          "no_limit": true
+        },
+        "24(b)_let_out": {
+          "no_limit": true,
+          "loss_set_off_against_other_heads": false
+        }
+      },
+      "standard_deduction_source": "pib_2024_summary"
+    },
+    "old": {
+      "section": null,
+      "default": false,
+      "slabs_by_age": {
+        "below_60": [
+          {
+            "upto": 250000,
+            "rate_pct": 0
+          },
+          {
+            "upto": 500000,
+            "rate_pct": 5
+          },
+          {
+            "upto": 1000000,
+            "rate_pct": 20
+          },
+          {
+            "upto": null,
+            "rate_pct": 30
+          }
+        ],
+        "60_to_80": [
+          {
+            "upto": 300000,
+            "rate_pct": 0
+          },
+          {
+            "upto": 500000,
+            "rate_pct": 5
+          },
+          {
+            "upto": 1000000,
+            "rate_pct": 20
+          },
+          {
+            "upto": null,
+            "rate_pct": 30
+          }
+        ],
+        "80_plus": [
+          {
+            "upto": 500000,
+            "rate_pct": 0
+          },
+          {
+            "upto": 1000000,
+            "rate_pct": 20
+          },
+          {
+            "upto": null,
+            "rate_pct": 30
+          }
+        ]
+      },
+      "standard_deduction_salary": 50000,
+      "rebate": {
+        "section": "87A",
+        "resident_individual_only": true,
+        "max_total_income": 500000,
+        "max_rebate": 12500,
+        "marginal_relief": false,
+        "not_against": [
+          "ltcg_112a"
+        ],
+        "source": "itd_rates_10y"
+      },
+      "surcharge": [
+        {
+          "above": 5000000,
+          "rate_pct": 10
+        },
+        {
+          "above": 10000000,
+          "rate_pct": 15
+        },
+        {
+          "above": 20000000,
+          "rate_pct": 25
+        },
+        {
+          "above": 50000000,
+          "rate_pct": 37
+        }
+      ],
+      "surcharge_cap_pct_special": 15,
+      "surcharge_special_incomes": [
+        "stcg_111a",
+        "ltcg_112a",
+        "ltcg_other",
+        "dividends"
+      ],
+      "surcharge_marginal_relief": true,
+      "deductions": {
+        "80C": {
+          "limit": 150000,
+          "combined_with": [
+            "80CCC",
+            "80CCD(1)"
+          ]
+        },
+        "80CCD(1B)": {
+          "limit": 50000
+        },
+        "80CCD(2)": {
+          "limit_pct_of_salary": 10,
+          "limit_pct_of_salary_government_employer": 14
+        },
+        "80D": {
+          "self_limit": 25000,
+          "self_senior_limit": 50000,
+          "parents_limit": 25000,
+          "parents_senior_limit": 50000,
+          "preventive_checkup_within_limit": 5000
+        },
+        "80TTA": {
+          "limit": 10000,
+          "for_age_bands": [
+            "below_60"
+          ]
+        },
+        "80TTB": {
+          "limit": 50000,
+          "for_age_bands": [
+            "60_to_80",
+            "80_plus"
+          ]
+        },
+        "80E": {
+          "no_limit": true
+        },
+        "24(b)_self_occupied": {
+          "limit": 200000
+        },
+        "24(b)_let_out": {
+          "no_limit": true,
+          "loss_set_off_against_other_heads_limit": 200000
+        }
+      },
+      "source": "itd_rates_10y",
+      "professional_tax_allowed": true,
+      "exempt_allowances_allowed": true
+    }
+  },
+  "capital_gains": [
+    {
+      "asset_class": "listed_equity",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 15,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 10,
+        "exemption": 125000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "cbdt_cg_faq_2024",
+      "note": "transfers before 2024-07-23; the Rs 1.25 lakh 112A exemption applies once to the whole year's 112A gains (CBDT FAQ Q7)"
+    },
+    {
+      "asset_class": "listed_equity",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 20,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 12.5,
+        "exemption": 125000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "equity_mf",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 15,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 10,
+        "exemption": 125000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "cbdt_cg_faq_2024",
+      "note": "transfers before 2024-07-23; the Rs 1.25 lakh 112A exemption applies once to the whole year's 112A gains (CBDT FAQ Q7)"
+    },
+    {
+      "asset_class": "equity_mf",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": "111A",
+        "rate_pct": 20,
+        "uses_unused_basic_exemption": true
+      },
+      "ltcg": {
+        "section": "112A",
+        "rate_pct": 12.5,
+        "exemption": 125000,
+        "uses_unused_basic_exemption": true
+      },
+      "grandfathering": {
+        "acquired_before": "2018-02-01",
+        "fmv_date": "2018-01-31"
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "specified_mf",
+      "effective": {
+        "from": "2024-04-01",
+        "to": null
+      },
+      "stcg": {
+        "section": "50AA",
+        "rate_pct": null
+      },
+      "source": "cbdt_cg_faq_2024",
+      "long_term_after_months": null,
+      "acquired_on_or_after": "2023-04-01",
+      "ltcg": null,
+      "note": "debt-heavy fund units bought on/after 2023-04-01: always short term at slab rates (section 50AA); bought earlier: debt_mf_other"
+    },
+    {
+      "asset_class": "debt_mf_other",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 36,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 20,
+        "indexation": true,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "debt_mf_other",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "indexation": false,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "listed_bond",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 10,
+        "indexation": false,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "listed_bond",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 12,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "indexation": false,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "unlisted",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 20,
+        "indexation": true,
+        "uses_unused_basic_exemption": true
+      },
+      "note": "unlisted shares; unlisted bonds and debentures transferred on or after 2024-07-23 are deemed short-term (section 50AA) and need manual review",
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "unlisted",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "indexation": false,
+        "uses_unused_basic_exemption": true
+      },
+      "note": "unlisted shares; unlisted bonds and debentures transferred on or after 2024-07-23 are deemed short-term (section 50AA) and need manual review",
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "gold",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 36,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 20,
+        "indexation": true,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "gold",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "indexation": false,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "property",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 20,
+        "indexation": true,
+        "uses_unused_basic_exemption": true
+      },
+      "note": "resident individuals may instead pay 20% with indexation on land or building acquired before 2024-07-23 if lower: not computed, flagged for review",
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "property",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "indexation": false,
+        "uses_unused_basic_exemption": true
+      },
+      "note": "resident individuals may instead pay 20% with indexation on land or building acquired before 2024-07-23 if lower: not computed, flagged for review",
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "other",
+      "effective": {
+        "from": "2024-04-01",
+        "to": "2024-07-22"
+      },
+      "long_term_after_months": 36,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 20,
+        "indexation": true,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    },
+    {
+      "asset_class": "other",
+      "effective": {
+        "from": "2024-07-23",
+        "to": null
+      },
+      "long_term_after_months": 24,
+      "stcg": {
+        "section": null,
+        "rate_pct": null
+      },
+      "ltcg": {
+        "section": "112",
+        "rate_pct": 12.5,
+        "indexation": false,
+        "uses_unused_basic_exemption": true
+      },
+      "source": "cbdt_cg_faq_2024"
+    }
+  ],
+  "sections": {
+    "115BAC": {
+      "ita_2025": "202"
+    },
+    "87A": {
+      "ita_2025": "156"
+    },
+    "16(ia)": {
+      "ita_2025": "19"
+    },
+    "111A": {
+      "ita_2025": "196"
+    },
+    "112A": {
+      "ita_2025": "198"
+    },
+    "80C": {
+      "ita_2025": "123"
+    },
+    "80D": {
+      "ita_2025": "126"
+    }
+  },
+  "tests": [
+    {
+      "name": "new: total income 7 lakh, nil after rebate",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 700000
+        }
+      },
+      "expected": {
+        "slab_tax": 20000,
+        "rebate": 20000,
+        "total_tax": 0
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: salary 7.75 lakh, nil after standard deduction and rebate",
+      "input": {
+        "regime": "new",
+        "salary": {
+          "gross": 775000
+        }
+      },
+      "expected": {
+        "total_income": 700000,
+        "total_tax": 0
+      },
+      "source": "pib_2024_summary"
+    },
+    {
+      "name": "new: 7,10,000 gets rebate marginal relief: tax limited to the 10,000 above 7 lakh",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 710000
+        }
+      },
+      "expected": {
+        "slab_tax": 21000,
+        "rebate": 11000,
+        "cess": 400,
+        "total_tax": 10400
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 8 lakh: 30,000 (budget table, present)",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 800000
+        }
+      },
+      "expected": {
+        "slab_tax": 30000,
+        "rebate": 0,
+        "total_tax": 31200
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 10 lakh: 50,000",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 1000000
+        }
+      },
+      "expected": {
+        "slab_tax": 50000,
+        "total_tax": 52000
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 11 lakh: 65,000",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 1100000
+        }
+      },
+      "expected": {
+        "slab_tax": 65000,
+        "total_tax": 67600
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 12 lakh: 80,000",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 1200000
+        }
+      },
+      "expected": {
+        "slab_tax": 80000,
+        "total_tax": 83200
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 16 lakh: 1,70,000",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 1600000
+        }
+      },
+      "expected": {
+        "slab_tax": 170000,
+        "total_tax": 176800
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 20 lakh: 2,90,000",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 2000000
+        }
+      },
+      "expected": {
+        "slab_tax": 290000,
+        "total_tax": 301600
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 24 lakh: 4,10,000",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 2400000
+        }
+      },
+      "expected": {
+        "slab_tax": 410000,
+        "total_tax": 426400
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "new: total income 50 lakh: 11,90,000",
+      "input": {
+        "regime": "new",
+        "other_income": {
+          "other": 5000000
+        }
+      },
+      "expected": {
+        "slab_tax": 1190000,
+        "surcharge": 0,
+        "total_tax": 1237600
+      },
+      "source": "budget_speech_2025"
+    },
+    {
+      "name": "old: total income 10 lakh below 60: 1,12,500 before cess",
+      "input": {
+        "regime": "old",
+        "age_band": "below_60",
+        "other_income": {
+          "other": 1000000
+        }
+      },
+      "expected": {
+        "slab_tax": 112500,
+        "cess": 4500,
+        "total_tax": 117000
+      },
+      "source": "itd_rates_10y"
+    },
+    {
+      "name": "old: total income 5 lakh, nil after 87A",
+      "input": {
+        "regime": "old",
+        "age_band": "below_60",
+        "other_income": {
+          "other": 500000
+        }
+      },
+      "expected": {
+        "slab_tax": 12500,
+        "rebate": 12500,
+        "total_tax": 0
+      },
+      "source": "itd_rates_10y"
+    },
+    {
+      "name": "old: senior citizen, total income 10 lakh: 1,10,000 before cess",
+      "input": {
+        "regime": "old",
+        "age_band": "60_to_80",
+        "other_income": {
+          "other": 1000000
+        }
+      },
+      "expected": {
+        "slab_tax": 110000,
+        "cess": 4400,
+        "total_tax": 114400
+      },
+      "source": "itd_rates_10y"
+    },
+    {
+      "name": "old: salary 15 lakh with 80C 1.5 lakh (capped from 2 lakh) and 80D 25,000",
+      "input": {
+        "regime": "old",
+        "age_band": "below_60",
+        "salary": {
+          "gross": 1500000
+        },
+        "deductions": {
+          "80C": 200000,
+          "80D": 25000
+        }
+      },
+      "expected": {
+        "total_income": 1275000,
+        "slab_tax": 195000,
+        "cess": 7800,
+        "total_tax": 202800
+      },
+      "source": "itd_rates_10y"
+    }
+  ]
+}

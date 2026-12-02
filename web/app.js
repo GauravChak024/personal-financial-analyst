@@ -1,11 +1,12 @@
 // The shell: one section per page, shown by the address (#name or #name?filter=value).
-import { el } from './lib/util.js';
+import { el, loadToday } from './lib/util.js';
 import * as chat from './chat/index.js';
 import * as imports from './imports/index.js';
+import * as tax from './tax/index.js';
 import * as settings from './settings/index.js';
 
 // A page exports init(root), called once, and may export show(params), called at every visit.
-const PAGES = { chat, imports, settings };
+const PAGES = { chat, imports, tax, settings };
 const title = (name) => name[0].toUpperCase() + name.slice(1);
 const views = new Map();
 
@@ -32,4 +33,4 @@ function show() {
 }
 
 window.addEventListener('hashchange', show);
-show();
+loadToday().catch(() => {}).finally(show);
