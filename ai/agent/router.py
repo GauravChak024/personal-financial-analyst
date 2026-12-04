@@ -30,6 +30,13 @@ Tax questions (all estimates from the rules pack):
 - Money spent on tax-saving investments, insurance or rent is spending (spending-questions), not tax.
 - "Which fund should I buy to save tax" is advice: out-of-scope.
 
+Documents (documents-qa): what the user's own papers say (insurance policy, loan or rent agreement, certificates)
+or what an uploaded tax text says (FAQ, circular, Act section, ITR instructions). Rules-pack values (slabs, limits,
+rates) stay with tax-rules-explainer; money the user actually paid stays with the spending and transaction skills.
+What is allowed, covered or required under the user's own lease, loan or policy is documents-qa (it searches the
+documents and says when they don't cover it), not out-of-scope.
+documents-and-payments: only when the question compares the two, what a document says with what was really paid.
+
 thinking: true only for free-sql questions; false for everything else.
 
 Examples:
@@ -46,7 +53,15 @@ Examples:
 "what is the 80C limit" → tax-rules-explainer, false
 "how much did I put into tax-saving investments this year" → spending-questions, false
 "should I buy Nifty 50 index funds" → out-of-scope, false
+"what is the waiting period for pre-existing diseases in my health policy" → documents-qa, false
+"when will I get my rent deposit back" → documents-qa, false
+"is there a prepayment charge on my home loan" → documents-qa, false
+"what does section 127 of the Act say" → documents-qa, false
+"can I sublet my flat to a friend" → documents-qa, false
 "how much rent did I pay last month" → spending-questions, false
+"what rent does my agreement say" → documents-qa, false
+"does the rent I pay match my rental agreement" → documents-and-payments, false
+"am I paying the EMI my loan agreement says" → documents-and-payments, false
 "how much did I pay in EMIs this year" → spending-questions, false
 A follow-up ("and the month before?", "what about Zomato?") keeps the previous question's kind: after a simple total
 it is spending-questions, after a list it is transactions-lookup."""

@@ -43,6 +43,13 @@
       "model": "models/Qwen3-Embedding-0.6B-Q8_0.gguf",
       "port": 8091,
       "args": ["--embedding", "--pooling", "last", "-ngl", "0", "-c", "8192", "-ub", "8192", "-t", "4", "-np", "2"]
+    },
+    "rerank": {
+      "description": "Reranker, on the CPU",
+      "cpuOnly": true,
+      "model": "models/bge-reranker-v2-m3-Q8_0.gguf",
+      "port": 8092,
+      "args": ["--reranking", "-ngl", "0", "-c", "8192", "-ub", "8192", "-t", "8", "-np", "2"]
     }
   },
   "budgets": { "chatToolCalls": 6, "chatSeconds": 60, "sqlTimeoutMs": 3000, "sqlRowLimit": 500 },
@@ -54,5 +61,23 @@
     "batchSize": 100,
     "runAfterImport": true,
     "trainAfterFixes": true
+  },
+  "rag": {
+    "_note": "Documents: uploads, saved web pages and search.",
+    "maxUploadMb": 25,
+    "recheckHours": 24,
+    "url": { "maxMb": 10, "timeoutMs": 20000, "maxRedirects": 5 },
+    "jobs": { "maxRetries": 2, "retryDelayMs": 30000 },
+    "retrieval": {
+      "_note": "Chosen by python -m evals.rag.run. threshold: the score below which the answer is 'not found'. rerankWhen ambiguous: only when the two searches disagree or the match is weak.",
+      "threshold": 0.045,
+      "candidates": 30,
+      "rerankTop": 10,
+      "rerankMaxChars": 512,
+      "rerankWhen": "ambiguous",
+      "skipRerankCosine": 0.58,
+      "rrfK": 60,
+      "wholeDocumentTokens": 8000
+    }
   }
 }

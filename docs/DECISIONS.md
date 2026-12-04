@@ -142,3 +142,25 @@ must agree to the rupee.
 ### 19. The model reads the papers, code checks them
 
 **Chosen:** a broker's file or a Form 16 is mapped by the model, and accepted only if its own totals add up.
+
+## Documents
+
+### 20. Keyword and vector search, then a reranker
+
+| | Right section first | Can it say "not found"? |
+|---|---|---|
+| Vectors only | 94% | refuses 19% of answerable questions |
+| Keywords + vectors | 94% | the same |
+| **Both, then a cross-encoder** | **98%** | refuses 6% |
+
+The reranker runs on the CPU, so it only runs when the two searches disagree (38% of questions). Worst case 1.8 s, average 0.85 s.
+
+### 21. FAISS and FTS5, not a vector database
+
+**Chosen:** two files beside the app. **Instead of:** Postgres with pgvector (rows and vectors in one transaction, but a server to run) or a hosted store (the text leaves the
+laptop). **Cost:** two stores to keep in step, so the index can always be rebuilt from the files. **Would change if:** it became multi-user: pgvector.
+
+### 22. Documents expire, but are never deleted for you
+
+**Chosen:** optional first and last valid days. Expired documents leave the search, and the answer says so. **Instead of:** ranking newer ones higher, which still lets an
+expired policy win sometimes.

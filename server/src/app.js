@@ -11,6 +11,7 @@ import { createLlmGate } from './chat/llm-gate.js';
 import { createTitleClient } from './chat/title-client.js';
 import { createFinanceTools } from './chat/tools/index.js';
 import { ROOT } from './config.js';
+import { createDocsFeature } from './docs/index.js';
 import { localOnly } from './http/security.js';
 import { importRouter } from './import/routes.js';
 import { investmentsRouter } from './investments/routes.js';
@@ -26,7 +27,7 @@ import { createTaxService } from './tax/service.js';
 import { createTaxToolHandlers } from './tax/tools.js';
 
 /** The optional arguments are for tests. A fake worker switches off every feature whose method it doesn't have. */
-export function createApp({ db, secrets, cfg, worker = null, tester = testProvider, listModels, titleClient }) {
+export function createApp({ db, secrets, cfg, worker = null, tester = testProvider, listModels, urlFetcher = null, titleClient }) {
   const titles = titleClient === undefined && !worker ? createTitleClient() : titleClient ?? null;
   worker ??= createWorkerClient({ baseUrl: workerBaseUrl(cfg) });
   // One clock for every "today". PFA_TODAY pins it for the eval instance.
@@ -41,10 +42,12 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   const rules = createRulesService({ db, rulesDir });
   const investments = createInvestmentsService({ db, providers, rules, worker, uploadsDir });
   const tax = createTaxService({ db, rules, investments });
-  const tools = createFinanceTools({ db, cfg, now, tax: createTaxToolHandlers({ rules, tax, investments, now }) });
+  const docs = createDocsFeature({ db, cfg, worker, uploadsDir, fetcher: urlFetcher, now });
+  const tools = createFinanceTools({ db, cfg, now, tax: createTaxToolHandlers({ rules, tax, investments, now }), docs: docs.toolHandlers });
   const chat = createChatService({ db, cfg, providers, gate, worker, titleClient: titles, now });
 
   const app = express();
+  app.locals = Object.assign(app.locals, { docs });   // main.js starts its background work
   app.disable('x-powered-by');
   app.use(localOnly(cfg));
   app.use(express.json({ limit: '1mb' }));
@@ -57,6 +60,7 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   app.use('/api', categoriseRouter({ db, categoriser }));
   app.use('/api', taxRouter({ rules, tax, now, onApproved: investments.reclassify }));
   app.use('/api', investmentsRouter({ investments }));
+  app.use('/api', docs.router);
   app.use('/api', chatRouter({ chat, evidence: tools.evidence }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 

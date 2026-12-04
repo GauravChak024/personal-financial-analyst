@@ -13,7 +13,7 @@ def test_question_set_is_complete_and_gold_is_computed():
     assert len(qs) >= 45 and len({q.id for q in qs}) == len(qs)
     skills = {q.skill for q in qs}
     assert skills == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope",
-                      "tax-check", "capital-gains", "tax-rules-explainer"}
+                      "tax-check", "capital-gains", "tax-rules-explainer", "documents-qa", "documents-and-payments"}
     ids = [q.id for q in qs]
     assert all(q.follows in ids and ids.index(q.follows) < ids.index(q.id) for q in qs if q.follows)
     for q in qs:

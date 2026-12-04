@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-  Start the Personal Financial Analyst stack: llama-servers (LLM on GPU, embeddings on CPU),
+  Start the Personal Financial Analyst stack: llama-servers (LLM on GPU, embeddings + reranker on CPU),
   then the Python worker and the Node server.
 
 .EXAMPLE
   .\start.ps1                        # everything, default LLM (Qwen3.5-9B)
   .\start.ps1 -Llm llm_small         # use the 4B model instead
-  .\start.ps1 -Only llm              # just one server (llm | llm_small | embed)
+  .\start.ps1 -Only llm              # just one server (llm | llm_small | embed | rerank)
   .\start.ps1 -Only llm -Extra '-c','65536'   # one-off flag override (for measurements)
   .\start.ps1 -Status                # what's running, VRAM
 
@@ -26,7 +26,7 @@ $root = $PSScriptRoot
 $cfg = Get-PfaConfig $root
 if ($Status) { Show-PfaStatus $cfg; return }
 
-$targets = if ($Only.Count) { $Only } else { @($Llm, 'embed') }
+$targets = if ($Only.Count) { $Only } else { @($Llm, 'embed', 'rerank') }
 $gpuTargets = @($targets | Where-Object { $cfg.servers.$_ -and -not $cfg.servers.$_.cpuOnly })
 if ($gpuTargets.Count -gt 1) { throw "Only one LLM on the GPU at a time (asked for: $($gpuTargets -join ', '))." }
 

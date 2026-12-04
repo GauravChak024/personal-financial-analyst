@@ -51,6 +51,12 @@ export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
     extractTaxPnl: (req) => post('/extract-tax-pnl', req, { timeoutMs: modelTime(req.llm, 2) }),
     extractForm16: (req) => post('/extract-form16', req, { timeoutMs: modelTime(req.llm, 2) }),
 
+    // knowledge base
+    ingest: (doc) => post('/ingest', doc, { timeoutMs: 10 * MINUTE }),
+    deleteDocument: (id) => call('DELETE', `/documents/${encodeURIComponent(id)}`, null, { timeoutMs: 30_000 }),
+    retrieve: (req) => post('/retrieve', req, { timeoutMs: MINUTE }),
+    ragStatus: () => call('GET', '/rag/status', null, { timeoutMs: 5_000 }),
+
     // chat
     /** One chat turn: yields the agent's events as they arrive. Aborting the signal stops the agent. */
     async* chat(req, { signal } = {}) {
@@ -58,3 +64,7 @@ export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
     },
   };
 }
+
+/** Worth another try later: the worker or its embedding server is down or slow. */
+const PASSING = new Set(['worker_unavailable', 'worker_timeout', 'embed_unavailable']);
+export const isPassing = (e) => e instanceof WorkerError && (PASSING.has(e.code) || (e.code === 'worker_error' && e.status >= 500));

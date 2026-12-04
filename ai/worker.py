@@ -27,6 +27,9 @@ from ai.invest.pnl_profile import PnlProfile
 from ai.invest.tax_pnl import extract_tax_pnl
 from ai.layout.infer import infer_layout
 from ai.llm import LLMConfig
+from ai.rag import ingest as rag
+from ai.rag.retrieve import retrieve
+from ai.rag.schemas import IngestRequest, RetrieveRequest
 
 app = FastAPI(title="Personal Financial Analyst AI worker", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -114,6 +117,27 @@ def _extract_tax_pnl(req: TaxPnlRequest) -> dict:
 @app.post("/extract-form16")
 def _extract_form16(req: ModelFileRequest) -> dict:
     return extract_form16(req.path, req.llm)
+
+
+# ── knowledge base ───────────────────────────────────────────────────────────
+@app.post("/ingest")
+def _ingest(req: IngestRequest) -> dict:
+    return rag.ingest(req)
+
+
+@app.delete("/documents/{document_id}")
+def _delete_document(document_id: str) -> dict:
+    return rag.delete(document_id)
+
+
+@app.post("/retrieve")
+def _retrieve(req: RetrieveRequest) -> dict:
+    return retrieve(req)
+
+
+@app.get("/rag/status")
+def _rag_status() -> dict:
+    return rag.status()
 
 
 # ── chat ─────────────────────────────────────────────────────────────────────

@@ -8,6 +8,8 @@ Everything here is on made-up data with known answers, graded by code, on the lo
 | Categories | `python -m evals.categorise.run` | 100% on known merchants, 87% on new ones |
 | Chat: spending, single transactions, SQL | `python -m evals.chat.run` | 48 of 48 questions |
 | Chat: tax | the same | 19 of 19 |
+| Chat: documents | the same | 8 of 8 |
+| Document search | `python -m evals.rag.run` | right section first 98%, in the top five 100% |
 
 ## Choosing the context length
 
@@ -62,3 +64,16 @@ times in a row.
 ## Tax
 
 The made-up year ends with ₹12,570 still to pay. The app, a separate Python calculator and the test files agree to the rupee, on 45 of the 45 official examples in scope.
+
+## Document search
+
+60 questions on six made-up documents: 48 with an answer, 12 without.
+
+| Search | Right section first | Average rank score (MRR) | Refuses an answerable question | Time, worst case |
+|---|---|---|---|---|
+| Vectors only | 94% | 0.969 | 19% | 0.2 s |
+| Keywords + vectors | 94% | 0.969 | 19% | 0.1 s |
+| + reranker on 30 full passages | 98% | 0.990 | 4% | 18.2 s |
+| **+ reranker on 10 short passages, only when unsure** | **98%** | **0.990** | 6% | **1.8 s** |
+
+The corpus is small, so finding the section in the top five is easy. The first place and the refusals are what these numbers are for.

@@ -30,11 +30,11 @@ async function connect(headers = {}) {
 }
 const json = (r) => JSON.parse(r.content[0].text);
 
-test('lists the ten tools (six finance, four tax) with their JSON schemas', async () => {
+test('lists the eleven tools (six finance, four tax, search_docs) with their JSON schemas', async () => {
   const client = await connect({ 'x-pfa-conversation': 'c_mcp', 'x-pfa-message': 'm_mcp' });
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(),
-    ['capital_gains', 'get_rules', 'get_schema', 'list_accounts', 'list_categories', 'run_sql',
+    ['capital_gains', 'get_rules', 'get_schema', 'list_accounts', 'list_categories', 'run_sql', 'search_docs',
       'search_transactions', 'spend_summary', 'tax_calc', 'tax_check']);
   const spend = tools.find((t) => t.name === 'spend_summary');
   assert.deepEqual(spend.inputSchema.properties.group_by.enum, ['category', 'group', 'merchant', 'month', 'account']);

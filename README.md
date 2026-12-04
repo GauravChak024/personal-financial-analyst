@@ -14,6 +14,7 @@ model produce a number.
 | **Numbers you can check** | The model only picks a tool and writes the sentence. SQL, calculators and tested engines compute. Code then checks that every amount in the answer came from a tool, and one click shows the rows and the query. |
 | **Your data stays with you** | The model, the search and the database all run on an 8 GB laptop GPU. A cloud model is off by default, and sees totals only when you ask it something. |
 | **Any bank's statement** | There is no parser per bank. The model works out a new layout once, from a sample with names and account numbers hidden. Nothing is saved until every balance follows from the one before. |
+| **It can say "I don't know"** | Answers about your policies and agreements quote the section and page. If it isn't there, the app says so. |
 
 ## What it does
 
@@ -21,6 +22,7 @@ model produce a number.
 - **Import** CSV, Excel and PDF statements. Duplicates are skipped, and transfers between your own accounts are paired.
 - **Categorise** with your rules first, then a model trained on your corrections, then the LLM. Whatever is unsure waits for you.
 - **Tax**: Form 16, a mutual-fund statement and a broker's P&L give capital gains, both regimes, and what is still to pay, with every step shown. "What if I put ₹50,000 more into 80C?" starts from your real figures.
+- **Knowledge**: policies, agreements and saved tax pages, searched by words and by meaning. Expired ones are left out. It can also compare an agreement with what you really paid.
 
 ## How it fits together
 
@@ -30,7 +32,7 @@ browser  →  Node (data, money, rules)  →  Python (AI, PDFs, search)  →  ll
 
 Each choice, and what it was compared with, is in **[docs/DECISIONS.md](docs/DECISIONS.md)**.
 
-**Built with:** Python 3.14, FastAPI, LangGraph, MCP, FAISS, XGBoost · Node 24, Express, SQLite · llama.cpp with Qwen3.5-9B
+**Built with:** Python 3.14, FastAPI, LangGraph, MCP, FAISS, XGBoost · Node 24, Express, SQLite · llama.cpp with Qwen3.5-9B, Qwen3-Embedding and bge-reranker
 
 ## Run it
 
@@ -62,6 +64,7 @@ Then `.\start.ps1`, open http://127.0.0.1:8700, and `.\stop.ps1` to stop.
 | Fix a category | **Imports** → Review categories. Fix several at once, or turn a fix into a rule. Around 200 fixes train your own model |
 | See where a figure came from | Click the chip under the answer: the totals, the rows, and the SQL |
 | Check your tax | **Tax** → approve the year's rules, add Form 16, the mutual-fund statement and the broker's P&L |
+| Ask about a policy | **Knowledge** → add the file or a web address, then ask in the chat |
 | Change a setting | Copy the part you need from `config.example.json` to `config.json` |
 
 ## Test it

@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -23,7 +25,8 @@ sys.path.insert(0, str(ROOT))
 APP, WORKER_PORT = "http://127.0.0.1:8710", 8721
 DATA = ROOT / "data" / "synthetic"
 TAX_FILES = ROOT / "evals" / "synthetic" / "out" / "seed7" / "tax"
-ENV = {**os.environ, "PFA_TODAY": "2026-03-31", "PFA_DATA_DIR": str(DATA), "PFA_PORT": "8710", "PFA_WORKER_PORT": str(WORKER_PORT)}
+ENV = {**os.environ, "PFA_TODAY": "2026-03-31", "PFA_DATA_DIR": str(DATA), "PFA_PORT": "8710", "PFA_WORKER_PORT": str(WORKER_PORT),
+       "PFA_RAG_DIR": str(DATA / "rag")}
 
 
 def stop() -> None:
@@ -55,16 +58,38 @@ def add_tax_papers(app: httpx.Client) -> None:
         app.post("/api/investments/import", data={"kind": kind}, files={"file": (name, (TAX_FILES / name).read_bytes())}).raise_for_status()
 
 
+def add_documents(app: httpx.Client, folder: Path) -> None:
+    """The made-up policies and tax pages, and one expired policy that answers must leave out."""
+    from evals.rag.corpus import build
+
+    documents = [(folder / d.file, {"collection": d.collection, "doc_type": d.doc_type, "tax_year": d.tax_year or "", "title": d.title})
+                 for d in build(folder)]
+    documents.append((ROOT / "evals" / "chat" / "fixtures" / "old_bike_policy.md", {
+        "collection": "personal", "doc_type": "policy", "title": "Coral Two-Wheeler Insurance Policy",
+        "valid_from": "2024-04-01", "valid_until": "2025-03-31"}))
+    for path, fields in documents:
+        app.post("/api/documents", data=fields, files={"file": (path.name, path.read_bytes())}).raise_for_status()
+    statuses, busy = set(), True
+    while busy:
+        time.sleep(2)
+        statuses = {d["status"] for d in app.get("/api/documents").json()["rows"]}
+        busy = bool(statuses & {"queued", "ingesting"})
+    print("documents:", ", ".join(sorted(statuses)))
+
+
 def fill() -> None:
-    """What the statements don't hold: the tax papers."""
-    with httpx.Client(base_url=APP, timeout=180) as app:
-        add_tax_papers(app)
+    """Everything the statements don't hold. Does nothing when it was done before."""
+    with httpx.Client(base_url=APP, timeout=180) as app, tempfile.TemporaryDirectory() as folder:
+        if not app.get("/api/documents").json()["rows"]:
+            add_tax_papers(app)
+            add_documents(app, Path(folder))
         print("tax still to pay:", app.get("/api/tax/check", params={"year": "2025-26"}).json()["payable"], "(should be 12570)")
     print(f"ready: {APP}")
 
 
 def start() -> None:
     stop()
+    shutil.rmtree(DATA / "rag", ignore_errors=True)
     # statements and tax papers, as files
     subprocess.run([sys.executable, "-X", "utf8", "-m", "evals.synthetic.tax_year"], cwd=ROOT, check=True)
     subprocess.run(["node", "scripts/seed-synthetic.js"], cwd=ROOT / "server", check=True)

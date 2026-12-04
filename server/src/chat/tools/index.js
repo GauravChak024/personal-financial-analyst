@@ -24,7 +24,7 @@ function modelView(full, evidenceId, maxRows) {
   return out;
 }
 
-export function createFinanceTools({ db, cfg = {}, now = () => Date.now(), runner = null, maxRows = 50, tax = null }) {
+export function createFinanceTools({ db, cfg = {}, now = () => Date.now(), runner = null, maxRows = 50, tax = null, docs = null }) {
   const evidence = createEvidenceRepo(db);
   const budgets = cfg.budgets ?? {};
   const sqlRunner = runner ?? createSqlRunner({
@@ -41,6 +41,7 @@ export function createFinanceTools({ db, cfg = {}, now = () => Date.now(), runne
     list_categories: () => listCategories(db),
     list_accounts: () => listAccounts(db),
     ...(tax ?? {}),   // the tax tools' handlers (tax/tools.js); absent in tests that don't need them
+    ...(docs ?? {}),  // search_docs (docs/index.js); it reads ctx.rowsAllowed to keep personal documents private
   };
 
   /** ctx: { conversationId, messageId, client, rowsAllowed }. Without rowsAllowed, tools that return single rows refuse. */
