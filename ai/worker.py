@@ -15,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from ai.agent.compact_service import CompactRequest, compact_conversation
 from ai.agent.schemas import ChatRequest
 from ai.agent.service import run_chat
 from ai.categorize import cascade, training
@@ -27,6 +28,8 @@ from ai.invest.pnl_profile import PnlProfile
 from ai.invest.tax_pnl import extract_tax_pnl
 from ai.layout.infer import infer_layout
 from ai.llm import LLMConfig
+from ai.memory.extract import extract as extract_facts
+from ai.memory.schemas import ExtractRequest as FactsRequest
 from ai.rag import ingest as rag
 from ai.rag.retrieve import retrieve
 from ai.rag.schemas import IngestRequest, RetrieveRequest
@@ -148,3 +151,13 @@ async def _chat(req: ChatRequest) -> StreamingResponse:
             yield json.dumps(event, ensure_ascii=False) + "\n"
 
     return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+@app.post("/compact")
+async def _compact(req: CompactRequest) -> dict:
+    return await compact_conversation(req)
+
+
+@app.post("/memory/extract")
+def _extract_facts(req: FactsRequest) -> dict:
+    return extract_facts(req)

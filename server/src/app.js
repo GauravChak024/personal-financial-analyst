@@ -12,12 +12,14 @@ import { createTitleClient } from './chat/title-client.js';
 import { createFinanceTools } from './chat/tools/index.js';
 import { ROOT } from './config.js';
 import { createDocsFeature } from './docs/index.js';
+import { createFeedbackFeature } from './feedback/index.js';
 import { localOnly } from './http/security.js';
 import { importRouter } from './import/routes.js';
 import { investmentsRouter } from './investments/routes.js';
 import { createInvestmentsService } from './investments/service.js';
 import { todayIst } from './lib/dates.js';
 import { mcpRouter } from './mcp/routes.js';
+import { createMemoryFeature } from './memory/index.js';
 import { createProvidersRepo, seedDefaults } from './providers/repo.js';
 import { testProvider } from './providers/test.js';
 import { settingsRouter } from './settings/routes.js';
@@ -44,7 +46,8 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   const tax = createTaxService({ db, rules, investments });
   const docs = createDocsFeature({ db, cfg, worker, uploadsDir, fetcher: urlFetcher, now });
   const tools = createFinanceTools({ db, cfg, now, tax: createTaxToolHandlers({ rules, tax, investments, now }), docs: docs.toolHandlers });
-  const chat = createChatService({ db, cfg, providers, gate, worker, titleClient: titles, now });
+  const memory = createMemoryFeature({ db, providers, gate, worker });
+  const chat = createChatService({ db, cfg, providers, gate, worker, memory, titleClient: titles, now });
 
   const app = express();
   app.locals = Object.assign(app.locals, { docs });   // main.js starts its background work
@@ -61,7 +64,9 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   app.use('/api', taxRouter({ rules, tax, now, onApproved: investments.reclassify }));
   app.use('/api', investmentsRouter({ investments }));
   app.use('/api', docs.router);
+  app.use('/api', memory.router);
   app.use('/api', chatRouter({ chat, evidence: tools.evidence }));
+  app.use('/api', createFeedbackFeature({ db, cfg }).router);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
   // no-cache = ask every time, so an updated page never runs with an old stylesheet

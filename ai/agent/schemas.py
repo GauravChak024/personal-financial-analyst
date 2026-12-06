@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from ai.llm import LLMConfig
+from ai.memory.schemas import MemoryFact
 
 
 class ChatLLMConfig(LLMConfig):
@@ -30,6 +31,7 @@ class ChatRequest(BaseModel):
     budget: Budget = Field(default_factory=Budget)
     today: str | None = None  # YYYY-MM-DD; the user's date (Node's clock, IST)
     thinking: bool | None = None  # None: the router decides; true/false: "ask again with thinking" and friends
+    memory: list[MemoryFact] = Field(default_factory=list, max_length=50)  # confirmed facts, newest first
 
 
 class AgentError(Exception):

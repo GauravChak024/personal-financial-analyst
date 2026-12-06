@@ -72,10 +72,10 @@ export function createChatRepo(db) {
     finishMessage(id, f) {
       db.prepare(`UPDATE messages SET content = ?, status = ?, skill = ?, model = ?, thinking = ?, budget_exhausted = ?,
           data_left_laptop = ?, tool_calls_json = ?, evidence_ids_json = ?, unverified_numbers_json = ?, error_code = ?,
-          error = ?, finished_at = ? WHERE id = ?`)
+          error = ?, skill_version = ?, prompts_version = ?, finished_at = ? WHERE id = ?`)
         .run(f.content ?? '', f.status, f.skill ?? null, f.model ?? null, bool(f.thinking), bool(f.budget_exhausted),
           bool(f.data_left_laptop), json(f.tool_calls), json(f.evidence_ids), json(f.unverified_numbers),
-          f.error_code ?? null, f.error ?? null, now(), id);
+          f.error_code ?? null, f.error ?? null, f.skill_version ?? null, f.prompts_version ?? null, now(), id);
       return getMessage(id);
     },
     messages: (conversationId) => db.prepare('SELECT * FROM messages WHERE conversation_id = ? ORDER BY seq')

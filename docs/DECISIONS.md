@@ -164,3 +164,18 @@ laptop). **Cost:** two stores to keep in step, so the index can always be rebuil
 
 **Chosen:** optional first and last valid days. Expired documents leave the search, and the answer says so. **Instead of:** ranking newer ones higher, which still lets an
 expired policy win sometimes.
+
+## Memory
+
+### 23. Facts are kept only when you say so
+
+**Chosen:** the app suggests a fact, and you press Save. **Instead of:** saving silently, which turns one misread sentence into a lasting mistake.
+
+### 24. Old questions become summary lines
+
+**Chosen:** the last six questions stay word for word; older ones become one line each, whose figures are copied by code. **Why:** a long verbatim history made the
+9B mix up merchants. **Measured:** 40 questions in one chat within 8K tokens, and it still recalled the third answer exactly.
+
+### 25. A thumbs-down becomes a test
+
+**Chosen:** a person rewrites the question on made-up data, and it joins the eval set. **Instead of:** using real questions, which would put private data in git.

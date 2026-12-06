@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import date
 
 from ai.agent.skills import Skill
+from ai.memory import chat_block
+from ai.memory.schemas import MemoryFact
 
 RULES = """You are the assistant inside Personal Financial Analyst, an app on the user's own laptop that holds their Indian bank and credit-card transactions.
 Rules:
@@ -25,12 +27,16 @@ EMPTY = ("Your last reply was empty. Write the answer for the user now, from the
          "Say plainly what you couldn't find.")
 
 
-def system(skill: Skill, today: str, tool_budget: int, tools_available: bool) -> str:
+def system(skill: Skill, today: str, tool_budget: int, tools_available: bool,
+           memory: list[MemoryFact] | None = None, earlier: str = "") -> str:
     fy = financial_year(today)
     tail = f"Today is {today} (financial year {fy})."
     if tools_available:
         tail += f" You may call at most {tool_budget} tools for this question."
-    return f"{RULES}\n\n{skill.body}\n\n{tail}"
+    facts = chat_block.block(memory or [])  # the user's confirmed facts change rarely: after the skill, before the date
+    facts_part = f"{facts}\n\n" if facts else ""
+    earlier_part = f"{earlier}\n\n" if earlier else ""  # compacted older questions: change rarely
+    return f"{RULES}\n\n{skill.body}\n\n{facts_part}{earlier_part}{tail}"
 
 
 def financial_year(today: str) -> str:
@@ -40,5 +46,6 @@ def financial_year(today: str) -> str:
 
 
 def context(messages: list[dict]) -> list[dict]:
-    """The given messages without the app's bookkeeping keys."""
+    """The given messages (the last few questions, chosen by compaction.view; older ones are summary lines in the
+    system prompt) without the app's bookkeeping keys."""
     return [{k: v for k, v in m.items() if k not in ("internal", "summary", "evidence_id", "unverified")} for m in messages]

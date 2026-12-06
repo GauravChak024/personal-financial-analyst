@@ -26,6 +26,10 @@ def finished_messages(msgs: list[dict], turn: dict) -> list[dict]:
     has_answer = any(m.get("role") == "assistant" and not m.get("tool_calls") and m.get("content") for m in compact)
     if turn["answer"] and not has_answer:
         compact.append({"role": "assistant", "content": turn["answer"]})  # a code-written answer (fallback)
+    if turn.get("unverified"):  # figures the number check flagged never reach a summary (compaction.entry)
+        final = [m for m in compact if m.get("role") == "assistant" and not m.get("tool_calls")]
+        if final:
+            final[-1]["unverified"] = list(turn["unverified"])
     return head + compact
 
 
@@ -39,12 +43,6 @@ def fallback_answer(turn: dict, why: str) -> str:
     lines = "\n".join(f"- {s}" for s in found[-6:])
     return (f"I couldn't finish writing the answer{f' ({why})' if why else ''}. What the tools found:\n{lines}\n"
             "Open the tool chips for the full results, or ask again.")
-
-
-def last_questions(msgs: list[dict], n: int) -> list[dict]:
-    """The messages of the last n questions: the model sees these word for word, and nothing older."""
-    asked = [i for i, m in enumerate(msgs) if m.get("role") == "user" and not m.get("internal")]
-    return msgs[asked[-n]:] if len(asked) > n else msgs
 
 
 def last_exchange(msgs: list[dict]) -> tuple[str, str] | None:

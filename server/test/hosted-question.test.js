@@ -34,15 +34,17 @@ test('a hosted question: its own conversation, the hosted model, nothing persona
   try {
     assert.equal((await status()).hosted, null);
     assert.equal((await send('POST', '/chat', { message: 'hi', hosted: true })).status, 400, 'not set up yet');
+    await send('POST', '/memory', { key: 'city', fact: 'Lives in Pune' });
     const provider = await (await send('POST', '/settings/providers', CLOUD)).json();
     await send('PUT', '/settings/roles/escalation', { provider_id: provider.id, model: 'big' });
     assert.deepEqual((await status()).hosted, { name: 'Cloud', model: 'big', privacy_mode: 'aggregates' });
 
     const local = await ask({ message: 'How much did I spend on food delivery?' });
+    assert.equal(agent.calls.at(-1).memory.length, 1);
     agent.mode = 'search';   // the agent tries a tool that returns single transactions
     const hosted = await ask({ message: 'How much did I spend on food delivery?', hosted: true, conversation_id: local[0].id });
     const sent = agent.calls.at(-1);
-    assert.deepEqual([sent.llm.base_url, sent.llm.model], ['https://api.example.com/v1', 'big']);
+    assert.deepEqual([sent.llm.base_url, sent.llm.model, sent.memory], ['https://api.example.com/v1', 'big', []]);
     assert.notEqual(hosted[0].id, local[0].id);
     assert.match(hosted.find((e) => e.type === 'tool_result').summary, /limited to aggregates/);
     const { messages } = await (await fetch(`${base}/conversations/${hosted[0].id}/messages`)).json();

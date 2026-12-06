@@ -9,7 +9,9 @@ Everything here is on made-up data with known answers, graded by code, on the lo
 | Chat: spending, single transactions, SQL | `python -m evals.chat.run` | 48 of 48 questions |
 | Chat: tax | the same | 19 of 19 |
 | Chat: documents | the same | 8 of 8 |
+| Chat: reviews and subscriptions | the same | 8 of 8 |
 | Document search | `python -m evals.rag.run` | right section first 98%, in the top five 100% |
+| Memory | `python -m evals.memory.run` | 22 of 22 messages judged right |
 
 ## Choosing the context length
 
@@ -77,3 +79,12 @@ The made-up year ends with ₹12,570 still to pay. The app, a separate Python ca
 | **+ reranker on 10 short passages, only when unsure** | **98%** | **0.990** | 6% | **1.8 s** |
 
 The corpus is small, so finding the section in the top five is easy. The first place and the refusals are what these numbers are for.
+
+## Long conversations
+
+Forty questions in one chat, squeezed into 8K tokens so that summarising happens often, then "what figure did you give me for my third question?"
+
+| | Recalls the figure | Largest prompt |
+|---|---|---|
+| Last six questions only | no | 5.7K tokens |
+| **Plus one line per older question** | **yes, exactly** | 7.8K |

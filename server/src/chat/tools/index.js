@@ -5,6 +5,7 @@ import { ToolError } from '../../lib/errors.js';
 import { createEvidenceRepo } from '../evidence.js';
 import { createSqlRunner } from '../sql-runner.js';
 import { getSchema, listAccounts, listCategories } from './catalog.js';
+import { anomaliesTool, spendingReviewTool, subscriptionsTool } from './insights.js';
 import { ROW_LEVEL_TOOLS, TOOL_SPECS, schemaOf } from './schemas.js';
 import { searchTransactions } from './search.js';
 import { spendSummary } from './spend.js';
@@ -38,6 +39,9 @@ export function createFinanceTools({ db, cfg = {}, now = () => Date.now(), runne
     spend_summary: (a) => spendSummary(db, a),
     search_transactions: (a) => searchTransactions(db, a),
     run_sql: (a) => runSql(sqlRunner, a),
+    spending_review: (a) => spendingReviewTool(db, a),
+    subscriptions: (a) => subscriptionsTool(db, a),
+    anomalies: (a) => anomaliesTool(db, a),
     list_categories: () => listCategories(db),
     list_accounts: () => listAccounts(db),
     ...(tax ?? {}),   // the tax tools' handlers (tax/tools.js); absent in tests that don't need them

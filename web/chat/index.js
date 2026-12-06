@@ -1,15 +1,18 @@
 // The Chat page: conversations on the left, the thread in the middle, evidence on the right.
 import { api, button, el, fill, muted } from '../lib/util.js';
 import { conversationList } from './conversations.js';
+import { showEvalCases } from './eval-cases.js';
 import { showEvidence } from './evidence.js';
+import { loadRatings } from './feedback.js';
 import { messageNode } from './message.js';
+import { loadProposals, stopWatching, watchProposals } from './remember.js';
 import { applyEvent, askStream } from './stream.js';
 
 const TITLE_DELAY_MS = 4000;   // a better title is written in the background after the first answer
 const SUGGESTIONS = [
   'How much did I spend on food delivery in the last 3 months?',
   'What did I spend last month, by category?',
-  'List my card payments over ₹5,000 this year',
+  'Which subscriptions am I paying for?',
   'Will I have to pay more tax this year?',
 ];
 
@@ -23,7 +26,8 @@ export function init(root) {
   ui.input = el('textarea', { rows: '1', maxlength: '4000', placeholder: 'Ask about your money', 'aria-label': 'Your question' });
   ui.send = el('button', { type: 'submit' }, 'Send');
   ui.stop = button('Stop', () => state.running?.abort(), { hidden: true });
-  ui.list = conversationList({ onOpen: open, onNew: startNew, current: () => state.id });
+  ui.list = conversationList({ onOpen: open, onNew: startNew, current: () => state.id,
+    footer: button('Feedback', () => showEvalCases(ui.evidence, closePanel), { class: 'quiet' }) });
 
   const form = el('form', { class: 'ask' }, ui.input, ui.send, ui.stop);
   form.addEventListener('submit', (e) => { e.preventDefault(); ask(ui.input.value); });
@@ -44,12 +48,14 @@ export async function show() {
 // ── conversations ──
 async function open(id) {
   if (state.running) return;
-  const { messages } = await api('GET', `/api/conversations/${id}/messages`);
+  stopWatching();
+  const [{ messages }] = await Promise.all([api('GET', `/api/conversations/${id}/messages`), loadProposals(id).catch(() => {}), loadRatings(id).catch(() => {})]);
   switchTo(id, messages);
 }
 
 function startNew() {
   if (state.running) return;
+  stopWatching();
   switchTo(null, []);
   ui.input.focus();
 }
@@ -125,11 +131,14 @@ function setBusy(busy) {
   if (!busy) ui.input.focus();
 }
 
-/** Show the stored answer, then a better title when it is ready. */
+/** Show the stored answer, then what background work adds: a title, facts to remember. */
 async function afterAnswer() {
   if (state.id) await open(state.id).catch(draw); else draw();
   await ui.list.load().catch(() => {});
   if (state.messages.length === 2) setTimeout(() => ui.list.load().catch(() => {}), TITLE_DELAY_MS);
+  const last = state.messages.at(-1);
+  if (last?.status !== 'done') return;
+  watchProposals(state.id, last.id, redraw);
 }
 
 function askHosted(question) {

@@ -11,7 +11,8 @@ export function createTurnRecorder() {
         if (typeof ev.text === 'string') s.text += ev.text;
         break;
       case 'route':
-        s.route = { skill: ev.skill ?? null, thinking: ev.thinking ?? null };
+        s.route = { skill: ev.skill ?? null, thinking: ev.thinking ?? null, skill_version: ev.skill_version ?? null,
+          prompts_version: ev.prompts_version ?? null };
         break;
       case 'tool_call':
         s.toolCalls.push({ id: ev.id ?? null, name: ev.name ?? null, args: ev.args ?? {}, evidence_id: null, summary: null });
@@ -46,6 +47,8 @@ export function createTurnRecorder() {
       status,
       content: typeof f.answer === 'string' ? f.answer : s.text,
       skill: f.skill ?? s.route?.skill ?? null,
+      skill_version: s.route?.skill_version ?? null,      // which skill text answered
+      prompts_version: s.route?.prompts_version ?? null,
       model: f.model ?? s.traces.at(-1)?.model ?? null,
       thinking: f.thinking ?? s.route?.thinking ?? null,
       budget_exhausted: f.budget_exhausted ?? null,

@@ -5,7 +5,13 @@ from __future__ import annotations
 import json
 
 from evals.chat.grade import grade, has_amount, has_count, has_date, has_month
-from evals.chat.questions import Q, load
+from evals.chat import questions
+from evals.chat.questions import Q
+
+
+def load(seed: int, skip: tuple[str, ...] = ()) -> list[Q]:
+    """Every question but the feedback cases: their answers come from the demo's database, which a fresh clone hasn't built."""
+    return questions.load(seed, skip=(*skip, "feedback"))
 
 
 def test_question_set_is_complete_and_gold_is_computed():
@@ -13,7 +19,7 @@ def test_question_set_is_complete_and_gold_is_computed():
     assert len(qs) >= 45 and len({q.id for q in qs}) == len(qs)
     skills = {q.skill for q in qs}
     assert skills == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope",
-                      "tax-check", "capital-gains", "tax-rules-explainer", "documents-qa", "documents-and-payments"}
+                      "tax-check", "capital-gains", "tax-rules-explainer", "documents-qa", "documents-and-payments", "spending-review"}
     ids = [q.id for q in qs]
     assert all(q.follows in ids and ids.index(q.follows) < ids.index(q.id) for q in qs if q.follows)
     for q in qs:
@@ -71,3 +77,19 @@ def test_tax_questions_gold_from_the_tax_year_and_the_pack():
     assert all("not tax advice" in q.names for q in tax if q.skill != "out-of-scope")
     assert qs["t11"].follows == "t07" and qs["t11"].names[0].startswith("Parag Parikh")
     assert {q.id for q in load(7, skip=("tax",))} == {q.id for q in qs.values()} - {q.id for q in tax}
+
+
+def test_review_gold_from_truth():
+    qs = {q.id: q for q in load(7)}
+    assert qs["r04"].amounts == [64900, 79900] and qs["r04"].months == ["2025-10"]
+    assert qs["r03"].amounts == [79900, 11900, 91800]
+    assert qs["r05"].amounts == [124900] and qs["r05"].dates == ["2026-02-07"]
+    assert qs["r06"].amounts == [1649900]
+    assert qs["r01"].names and len(qs["r01"].names) == len(qs["r01"].amounts) == 2
+
+
+def test_no_advice_grader():
+    q = Q("x", "How can I cut down?", "spending-review", no_advice=True)
+    assert grade(q, "Food delivery rose to ₹4,500.00, +50% on your usual.", "spending-review")["passed"]
+    assert not grade(q, "You should get Swiggy One to save on delivery fees.", "spending-review")["passed"]
+    assert not grade(q, "I recommend a cashback card.", "spending-review")["passed"]

@@ -23,6 +23,8 @@ model produce a number.
 - **Categorise** with your rules first, then a model trained on your corrections, then the LLM. Whatever is unsure waits for you.
 - **Tax**: Form 16, a mutual-fund statement and a broker's P&L give capital gains, both regimes, and what is still to pay, with every step shown. "What if I put ₹50,000 more into 80C?" starts from your real figures.
 - **Knowledge**: policies, agreements and saved tax pages, searched by words and by meaning. Expired ones are left out. It can also compare an agreement with what you really paid.
+- **Habits**: subscriptions, unusual payments, and how a month compares with your own average.
+- **Memory** of facts about you, kept only when you press Save.
 
 ## How it fits together
 
@@ -65,6 +67,7 @@ Then `.\start.ps1`, open http://127.0.0.1:8700, and `.\stop.ps1` to stop.
 | See where a figure came from | Click the chip under the answer: the totals, the rows, and the SQL |
 | Check your tax | **Tax** → approve the year's rules, add Form 16, the mutual-fund statement and the broker's P&L |
 | Ask about a policy | **Knowledge** → add the file or a web address, then ask in the chat |
+| Teach it from a bad answer | Thumbs down, say what was right, and it becomes a test question |
 | Change a setting | Copy the part you need from `config.example.json` to `config.json` |
 
 ## Test it

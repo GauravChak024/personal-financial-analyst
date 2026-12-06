@@ -22,6 +22,11 @@ Choosing between the data skills:
 - free-sql only when one breakdown can't answer it: a value per month across months, comparing two periods,
   averages over months, rankings within each group, streaks, price changes over time.
 
+Reviewing spending (spending-review): how spending compares with the user's own usual ("more than usual",
+"review my spending", "what changed", "how can I cut back"), subscriptions and recurring payments, price rises,
+duplicate or unusual charges. A plain total for a period stays spending-questions; a value per month across months
+stays free-sql. "Which card or app should I use to save" is advice: out-of-scope.
+
 Tax questions (all estimates from the rules pack):
 - tax-check: the user's own tax, shortfall or refund, which regime is better for them, and what-ifs with stated
   amounts ("tax on a 20 lakh salary", "what if I put 50,000 more into 80C").
@@ -45,6 +50,12 @@ Examples:
 "list my ATM withdrawals in January" → transactions-lookup, false
 "what's the most expensive thing I bought on my card" → transactions-lookup, false
 "how did my grocery spending change each month this year" → free-sql, true
+"review my spending last month" → spending-review, false
+"am I spending more than usual on food delivery" → spending-review, false
+"what subscriptions am I paying for" → spending-review, false
+"did any subscription get more expensive" → spending-review, false
+"was I charged twice for anything" → spending-review, false
+"how can I cut down my spending" → spending-review, false
 "which credit card should I get to save on food" → out-of-scope, false
 "how does categorisation work here" → explain-app, false
 "how much tax do I still owe for 2025-26" → tax-check, false

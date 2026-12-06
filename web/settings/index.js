@@ -1,6 +1,7 @@
-// The Settings page: which model does what, and the models it can reach.
+// The Settings page: what the assistant remembers, which model does what, and the models it can reach.
 import { api, el, fill, muted } from '../lib/util.js';
 import { cloudForm } from './cloud.js';
+import { memorySection } from './memory.js';
 import { providersSection } from './providers.js';
 import { rolesTable } from './roles.js';
 
@@ -12,6 +13,8 @@ export function init(root) {
   ui.providers = providersSection({ onChange: refresh });
   root.append(
     el('div', { class: 'page-head' }, el('h1', {}, 'Settings')),
+    el('h2', {}, 'Memory'),
+    muted('Facts about you that every conversation knows. The chat suggests them; nothing is kept until you save it.'), memorySection(),
     el('h2', {}, 'Which model does what'),
     muted('Everything runs on this laptop unless you choose otherwise here.'), ui.roles,
     el('h2', {}, 'Connect a cloud model'),

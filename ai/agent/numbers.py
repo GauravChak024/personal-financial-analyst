@@ -1,7 +1,7 @@
 """The number check: every rupee amount and count in an answer must come from this question's tool results.
 
 Also allowed: a sum of up to three tool amounts or a difference of two ("Swiggy and Zomato together"), and amounts the
-user wrote in the question. Tool results hold paise, except tax results, which hold rupees.
+user wrote in the question or in a saved fact. Tool results hold paise, except tax results, which hold rupees.
 """
 
 from __future__ import annotations

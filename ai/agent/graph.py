@@ -19,17 +19,20 @@ from typing import Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
-from ai.agent import history, numbers, prompts, router, skills, versions
+from ai.agent import compaction, history, numbers, prompts, router, skills, versions
 from ai.agent.llm_stream import AssistantTurn, is_local, stream_chat
 from ai.agent.mcp_tools import ToolBox
 from ai.agent.schemas import Budget, ChatLLMConfig
+from ai.memory import chat_block
+from ai.memory.schemas import MemoryFact
 
 MAX_TOOL_CHARS = 12_000  # a tool result longer than this is cut for the model (Node already caps rows at 50)
 
 
 class State(TypedDict):
-    messages: list[dict]
+    messages: list[dict]  # verbatim since the last compaction
     turn: dict
+    summary: dict | None  # compacted older questions (ai/agent/compaction.py), None until the first compaction
 
 
 @dataclass
@@ -41,6 +44,7 @@ class Ctx:
     toolbox: ToolBox | None = None
     stream: Callable[..., Any] = field(default=stream_chat)  # injectable for tests
     router_chat: Callable[..., Any] | None = None
+    memory: list[MemoryFact] = field(default_factory=list)  # the user's confirmed facts
 
 
 def new_turn(question: str, thinking: bool | None, budget: Budget) -> dict:
@@ -84,8 +88,9 @@ async def agent_node(state: State, runtime: Runtime[Ctx]) -> dict:
         turn["force_noted"] = True
     use_tools = bool(skill.tools) and ctx.toolbox is not None and not turn["force_answer"]
     specs = ctx.toolbox.specs(list(skill.tools)) if use_tools and ctx.toolbox else None
-    recent = history.last_questions(msgs, 6)
-    system = prompts.system(skill, ctx.today, ctx.budget.tool_calls - turn["tool_calls_used"], bool(specs))
+    summary, recent = compaction.view(state.get("summary"), msgs)  # last WINDOW questions verbatim, older as lines
+    system = prompts.system(skill, ctx.today, ctx.budget.tool_calls - turn["tool_calls_used"], bool(specs), ctx.memory,
+                            compaction.block(summary))
     # The forced answer only words results already fetched: thinking off keeps it fast (f03 timed out here).
     thinking = turn["thinking"] and not (turn["force_answer"] and turn["tool_calls_used"]) and not turn["empty_retries"]
     ctx.emit({"type": "status", "text": "Thinking" if thinking else "Answering"})
@@ -152,7 +157,9 @@ async def tools_node(state: State, runtime: Runtime[Ctx]) -> dict:
 async def check_node(state: State, runtime: Runtime[Ctx]) -> dict:
     turn = dict(state["turn"])
     msgs = list(state["messages"])
-    bad = numbers.unverified(turn["answer"], turn["tool_texts"], turn["question"])
+    bad = numbers.unverified(turn["answer"], turn["tool_texts"], turn["question"],
+                             chat_block.texts(runtime.context.memory)
+                             + compaction.figure_texts(compaction.view(state.get("summary"), msgs)[0]))
     if bad and turn["repairs"] == 0 and skills.load_all()[turn["skill"]].tools:
         runtime.context.emit({"type": "status", "text": "Checking numbers"})
         turn.update(repairs=1, repair_from=len(msgs) - 1)
@@ -166,6 +173,9 @@ async def check_node(state: State, runtime: Runtime[Ctx]) -> dict:
 async def finish_node(state: State, runtime: Runtime[Ctx]) -> dict:
     turn = dict(state["turn"])
     msgs = history.finished_messages(list(state["messages"]), turn)
+    if len(compaction.split_turns(msgs)) > compaction.MAX_VERBATIM:  # background compaction keeps failing: fold by code
+        summary, msgs, _ = compaction.fold(state.get("summary"), msgs)
+        return {"messages": msgs, "turn": turn, "summary": summary}
     return {"messages": msgs, "turn": turn}
 
 

@@ -191,17 +191,18 @@ def build(truth_rows: list[dict]) -> list[Q]:
     return qs
 
 
-SETS = ("tax", "docs")   # the sets that can be left out
+SETS = ("tax", "docs", "review", "feedback")   # the sets that can be left out
 
 
-def load(seed: int = 7, skip: Iterable[str] = ()) -> list[Q]:
-    """Every question, less the sets in `skip`."""
-    from evals.chat import doc_questions, tax_questions
-    from evals.lib.synthetic import ensure_synthetic
+def load(seed: int = 7, skip: Iterable[str] = (), synthetic_db: Path | None = None) -> list[Q]:
+    """Every question, less the sets in `skip`. synthetic_db: where feedback cases run their optional SQL."""
+    from evals.chat import doc_questions, feedback_cases, review_questions, tax_questions
+    from evals.lib.synthetic import ROOT, ensure_synthetic
 
     out = ensure_synthetic(seed)
     rows = [json.loads(x) for x in Path(out / "truth.jsonl").read_text(encoding="utf-8").splitlines()]
     loaders = {
-        "tax": lambda: tax_questions.load(out), "docs": lambda: doc_questions.load(rows),
+        "tax": lambda: tax_questions.load(out), "docs": lambda: doc_questions.load(rows), "review": lambda: review_questions.load(out),
+        "feedback": lambda: feedback_cases.load(db=synthetic_db or ROOT / "data" / "synthetic" / "app.db"),
     }
     return build(rows) + [q for name in SETS if name not in skip for q in loaders[name]()]

@@ -60,6 +60,38 @@ export const TOOL_SPECS = {
       sql: z.string().min(1).max(8000).describe('one SELECT or WITH … SELECT statement'),
     },
   },
+  spending_review: {
+    description: 'A review of one month\'s spending against your own history: each category vs its average over ' +
+      'the months before (change in rupees and %), the changes big enough to mention (observations, each with a ' +
+      'ready-made sentence), merchants new this month, and what active subscriptions cost per month. Use it for ' +
+      '"review my spending", "how was last month", "what changed", "am I spending more than usual". Default: the ' +
+      'last full month of your data. Quote its figures; never advise products.',
+    shape: {
+      period: z.string().regex(/^\d{4}-\d{2}$/, 'a month as YYYY-MM').optional()
+        .describe('the month to review (YYYY-MM); default: the last full month of the data'),
+      compare_months: z.number().int().min(1).max(12).default(6)
+        .describe('how many months before it make the average (default 6)'),
+    },
+  },
+  subscriptions: {
+    description: 'Subscriptions and other recurring payments found in your transactions: merchant, interval ' +
+      '(weekly/monthly/quarterly/yearly), typical amount, monthly cost, last charge, next expected charge, whether ' +
+      'it is still active, and price rises (from, to, month). Single charges in the Subscriptions category are listed ' +
+      'as possibly yearly. Use it for "what subscriptions do I have", "did any subscription get more expensive", ' +
+      '"what do my subscriptions cost per month".',
+    shape: {
+      active_only: z.boolean().default(false).describe('only subscriptions still being charged'),
+    },
+  },
+  anomalies: {
+    description: 'Possible problems in your spending: duplicate charges (same merchant and amount within 2 days, ' +
+      'not refunded) and unusually large amounts (far above that merchant\'s or category\'s usual), each with the ' +
+      'reason and the transactions. Use it for "any duplicate charges", "anything unusual", "was I charged twice".',
+    shape: {
+      from: date.optional().describe('first day, inclusive (YYYY-MM-DD); default: the first day with data'),
+      to: date.optional().describe('last day, inclusive (YYYY-MM-DD); default: the last day with data'),
+    },
+  },
   ...TAX_TOOL_SPECS,   // tax_calc, tax_check, capital_gains, get_rules (tax/tool-specs.js)
   ...DOCS_TOOL_SPECS,  // search_docs (docs/tool-spec.js)
   list_categories: {
@@ -73,6 +105,6 @@ export const TOOL_SPECS = {
 };
 
 /** Tools that return individual rows (not just totals): off for clients limited to aggregates. */
-export const ROW_LEVEL_TOOLS = new Set(['search_transactions', 'run_sql']);
+export const ROW_LEVEL_TOOLS = new Set(['search_transactions', 'run_sql', 'anomalies']);   // anomalies names single charges
 
 export const schemaOf = (name) => z.object(TOOL_SPECS[name].shape);

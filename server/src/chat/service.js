@@ -2,6 +2,7 @@
 import { todayIst } from '../lib/dates.js';
 import { ValidationError, WorkerError } from '../lib/errors.js';
 import { modelFor } from '../providers/targets.js';
+import { createCompactor } from './compaction.js';
 import { createChatRepo } from './repo.js';
 import { createTitleWriter } from './titles.js';
 import { createTurnRecorder } from './turn-recorder.js';
@@ -17,10 +18,11 @@ function autoTitle(text) {
   return `${cut.slice(0, cut.lastIndexOf(' ') > 30 ? cut.lastIndexOf(' ') : 60)}…`;
 }
 
-export function createChatService({ db, cfg, providers, gate, worker, titleClient = null, now = () => Date.now() }) {
-  const { chatToolCalls = 6, chatSeconds = 60 } = cfg.budgets ?? {};
+export function createChatService({ db, cfg, providers, gate, worker, memory = null, titleClient = null, now = () => Date.now() }) {
+  const { chatToolCalls = 6, chatSeconds = 60, compactAtFraction = 0.6 } = cfg.budgets ?? {};
   const repo = createChatRepo(db);
   const titles = createTitleWriter({ repo, providers, gate, client: titleClient });
+  const compactor = createCompactor({ providers, gate, worker, fraction: compactAtFraction });
   const turns = new Map();   // the turns running now: message id → { conversationId, rowsAllowed }
   repo.abortStale();
 
@@ -43,7 +45,7 @@ export function createChatService({ db, cfg, providers, gate, worker, titleClien
     conversation_id: conversation.id, message_id: answer.id, message: turn.message, thinking: turn.thinking, llm: turn.target.llm,
     mcp: { url: `http://${cfg.app.host ?? '127.0.0.1'}:${cfg.app.port}/mcp`, headers: { 'x-pfa-conversation': conversation.id, 'x-pfa-message': answer.id } },
     budget: { tool_calls: chatToolCalls, seconds: chatSeconds },
-    today: turn.today,
+    today: turn.today, memory: turn.memory,
   });
 
   /** Ask the agent and pass its events on. Returns the error that ended the turn, if any. */
@@ -83,7 +85,8 @@ export function createChatService({ db, cfg, providers, gate, worker, titleClien
     emit({ type: 'message', user_message_id: question.id, message_id: answer.id });
     const outcome = (status) => ({ conversation_id: conversation.id, message_id: answer.id, status });
 
-    const turn = { message, thinking, target, today: todayIst(now()) };
+    // Memory facts are the user's own words, so an aggregates-only model doesn't get them.
+    const turn = { message, thinking, target, today: todayIst(now()), memory: target.rowsAllowed ? memory?.forChat() ?? [] : [] };
 
     const rec = createTurnRecorder();
     turns.set(answer.id, { conversationId: conversation.id, rowsAllowed: target.rowsAllowed, started_at: new Date(now()).toISOString() });
@@ -98,6 +101,8 @@ export function createChatService({ db, cfg, providers, gate, worker, titleClien
 
     const answers = repo.messages(conversation.id).filter((m) => m.role === 'assistant' && m.status === 'done');
     if (answers.length === 1) titles.afterFirstAnswer(conversation.id, message);
+    memory?.afterAnswer({ conversationId: conversation.id, messageId: answer.id, message });
+    compactor.afterAnswer(conversation.id);
     return outcome(status);
   }
 
@@ -108,10 +113,10 @@ export function createChatService({ db, cfg, providers, gate, worker, titleClien
   }
 
   return {
-    begin, run, titles, repo,
+    begin, run, titles, compactor, repo,
     /** For the MCP tools: may this running turn see individual rows? */
     turnPrivacy: (messageId) => turns.get(messageId) ?? null,
     status: () => ({ running: [...turns.entries()].map(([id, t]) => ({ message_id: id, ...t })), hosted: hosted(), gate: gate.status(),
-      titles: titles.status() }),
+      titles: titles.status(), compaction: compactor.status() }),
   };
 }

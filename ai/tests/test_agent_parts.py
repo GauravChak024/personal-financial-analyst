@@ -16,7 +16,7 @@ TOOL_TEXT = json.dumps({"rows": [{"key": "Food delivery", "amount_paise": 123450
 def test_skills_load_with_tools_and_thinking():
     s = skills.load_all()
     assert set(s) == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope",
-                      "tax-check", "capital-gains", "tax-rules-explainer", "documents-qa", "documents-and-payments"}
+                      "tax-check", "capital-gains", "tax-rules-explainer", "documents-qa", "documents-and-payments", "spending-review"}
     assert s["free-sql"].thinking and "run_sql" in s["free-sql"].tools
     assert s["explain-app"].tools == () and s["out-of-scope"].tools == ()
     assert all(sk.description and sk.body for sk in s.values())
@@ -81,7 +81,7 @@ def test_system_prompt_keeps_the_stable_part_first():
     assert "at most 6 tools" in a and "tools" not in prompts.system(sk, "2026-03-31", 6, False).split("\n")[-1]
 
 
-def test_context_strips_bookkeeping():
+def test_context_keeps_everything_since_the_last_compaction_and_strips_bookkeeping():
     msgs = []
     for i in range(8):
         msgs += [{"role": "user", "content": f"q{i}"},

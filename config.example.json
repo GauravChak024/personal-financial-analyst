@@ -52,7 +52,8 @@
       "args": ["--reranking", "-ngl", "0", "-c", "8192", "-ub", "8192", "-t", "8", "-np", "2"]
     }
   },
-  "budgets": { "chatToolCalls": 6, "chatSeconds": 60, "sqlTimeoutMs": 3000, "sqlRowLimit": 500 },
+  "budgets": { "chatToolCalls": 6, "chatSeconds": 60, "sqlTimeoutMs": 3000, "sqlRowLimit": 500, "compactAtFraction": 0.6 },
+  "feedback": { "_note": "Where disliked answers go once you rewrite them as test questions.", "casesFile": "evals/chat/feedback_cases.jsonl" },
   "categorisation": {
     "_note": "Rules, then the trained model, then the LLM. Below a threshold, a row waits for you; so does every LLM answer until this many fixes exist.",
     "thresholds": { "model": 0.85, "llm": 0.7 },

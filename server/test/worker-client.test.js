@@ -20,6 +20,7 @@ test('the worker\'s error codes are kept; down, not JSON and incomplete answers 
   const code = (expected, status) => (e) => e instanceof WorkerError && e.code === expected && (!status || e.status === status);
   await assert.rejects(replying(422, { error: 'upload an open copy', code: 'password_protected' }).extract({ path: 'p' }), code('password_protected', 422));
   await assert.rejects(replying(500, '<h1>oops</h1>').extract({ path: 'p' }), code('worker_error', 500));
+  await assert.rejects(replying(200, {}).extractFacts({ message: 'm' }), code('worker_error'));
   const down = createWorkerClient({ baseUrl: 'http://w', fetchImpl: async () => { throw new TypeError('fetch failed'); } });
   await assert.rejects(down.health(), code('worker_unavailable', 503));
   const slow = createWorkerClient({ baseUrl: 'http://w', fetchImpl: async () => { throw new DOMException('late', 'TimeoutError'); } });
