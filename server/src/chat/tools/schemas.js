@@ -2,6 +2,7 @@
 import * as z from 'zod';
 import { TAX_TOOL_SPECS } from '../../tax/tool-specs.js';
 import { DOCS_TOOL_SPECS } from '../../docs/tool-spec.js';
+import { CALC_TOOL_SPECS } from '../../calculators/tool-specs.js';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a date as YYYY-MM-DD');
 const direction = z.enum(['out', 'in']);
@@ -94,6 +95,7 @@ export const TOOL_SPECS = {
   },
   ...TAX_TOOL_SPECS,   // tax_calc, tax_check, capital_gains, get_rules (tax/tool-specs.js)
   ...DOCS_TOOL_SPECS,  // search_docs (docs/tool-spec.js)
+  ...CALC_TOOL_SPECS,  // sip, goal, returns, deposit, inflation, loan (calculators/tool-specs.js)
   list_categories: {
     description: 'All categories with their group and kind (expense, income, investment, transfer, other).',
     shape: {},

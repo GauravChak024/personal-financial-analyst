@@ -4,10 +4,11 @@ import * as chat from './chat/index.js';
 import * as imports from './imports/index.js';
 import * as tax from './tax/index.js';
 import * as knowledge from './knowledge/index.js';
+import * as reports from './pages/reports.js';
 import * as settings from './settings/index.js';
 
 // A page exports init(root), called once, and may export show(params), called at every visit.
-const PAGES = { chat, imports, tax, knowledge, settings };
+const PAGES = { chat, imports, tax, knowledge, reports, settings };
 const title = (name) => name[0].toUpperCase() + name.slice(1);
 const views = new Map();
 

@@ -25,6 +25,8 @@ model produce a number.
 - **Knowledge**: policies, agreements and saved tax pages, searched by words and by meaning. Expired ones are left out. It can also compare an agreement with what you really paid.
 - **Habits**: subscriptions, unusual payments, and how a month compares with your own average.
 - **Memory** of facts about you, kept only when you press Save.
+- **Calculators** for SIPs, goals, deposits and loans.
+- **Year review** written in the background. A sentence whose figure isn't in the data is removed.
 
 ## How it fits together
 

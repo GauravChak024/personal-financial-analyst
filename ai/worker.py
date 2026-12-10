@@ -33,6 +33,7 @@ from ai.memory.schemas import ExtractRequest as FactsRequest
 from ai.rag import ingest as rag
 from ai.rag.retrieve import retrieve
 from ai.rag.schemas import IngestRequest, RetrieveRequest
+from ai.report.section import SectionRequest, write_section
 
 app = FastAPI(title="Personal Financial Analyst AI worker", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -143,7 +144,7 @@ def _rag_status() -> dict:
     return rag.status()
 
 
-# ── chat ─────────────────────────────────────────────────────────────────────
+# ── chat and reports ─────────────────────────────────────────────────────────
 @app.post("/chat")
 async def _chat(req: ChatRequest) -> StreamingResponse:
     async def lines():  # one JSON event per line; if Node disconnects, the run is cancelled
@@ -161,3 +162,8 @@ async def _compact(req: CompactRequest) -> dict:
 @app.post("/memory/extract")
 def _extract_facts(req: FactsRequest) -> dict:
     return extract_facts(req)
+
+
+@app.post("/report/section")
+def _write_section(req: SectionRequest) -> dict:
+    return write_section(req)

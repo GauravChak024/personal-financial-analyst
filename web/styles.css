@@ -181,6 +181,10 @@ main:has(#page-chat:not([hidden])) { max-width: none; padding: 0; }
 
 /* ── other pages ── */
 .narration { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.report { max-width: 46rem; margin-top: 1.5rem; }
+.report em { color: var(--muted); font-size: .8rem; font-style: normal; overflow-wrap: anywhere; }
+.report-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.report-row .actions { margin-left: auto; }
 .facts-list { margin: .6rem 0; padding: 0; list-style: none; }
 .facts-list li { display: grid; grid-template-columns: 9rem 1fr auto auto; align-items: center; gap: .6rem; margin: .4rem 0; }
 .add-fact { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; }

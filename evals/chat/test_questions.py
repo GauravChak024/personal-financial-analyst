@@ -19,7 +19,8 @@ def test_question_set_is_complete_and_gold_is_computed():
     assert len(qs) >= 45 and len({q.id for q in qs}) == len(qs)
     skills = {q.skill for q in qs}
     assert skills == {"spending-questions", "transactions-lookup", "free-sql", "explain-app", "out-of-scope",
-                      "tax-check", "capital-gains", "tax-rules-explainer", "documents-qa", "documents-and-payments", "spending-review"}
+                      "tax-check", "capital-gains", "tax-rules-explainer", "documents-qa", "documents-and-payments", "spending-review",
+                      "financial-calculators"}
     ids = [q.id for q in qs]
     assert all(q.follows in ids and ids.index(q.follows) < ids.index(q.id) for q in qs if q.follows)
     for q in qs:
@@ -93,3 +94,13 @@ def test_no_advice_grader():
     assert grade(q, "Food delivery rose to ₹4,500.00, +50% on your usual.", "spending-review")["passed"]
     assert not grade(q, "You should get Swiggy One to save on delivery fees.", "spending-review")["passed"]
     assert not grade(q, "I recommend a cashback card.", "spending-review")["passed"]
+
+
+def test_calculator_gold_matches_published_figures():
+    qs = {q.id: q for q in load(7)}
+    assert qs["k01"].amounts == [23_23_391_00] and qs["k04"].amounts[0] > 4_26_000_00
+    assert qs["k05"].amounts == [3_59_664_00] and qs["k09"].amounts == [43_391_00, 54_13_879_00]
+    assert qs["k10"].names == ["14 years 7 months"] and qs["k14"].amounts == [19_819_00]
+    assert qs["k12"].amounts[0] == 13_19_639_00
+    assert qs["k15"].names == ["2 years 6 months"]
+    assert not any(q.id.startswith("k") for q in load(7, skip=("calc",)))

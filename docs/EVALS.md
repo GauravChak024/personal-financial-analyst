@@ -10,8 +10,10 @@ Everything here is on made-up data with known answers, graded by code, on the lo
 | Chat: tax | the same | 19 of 19 |
 | Chat: documents | the same | 8 of 8 |
 | Chat: reviews and subscriptions | the same | 8 of 8 |
+| Chat: calculators | the same | 18 of 18 |
 | Document search | `python -m evals.rag.run` | right section first 98%, in the top five 100% |
 | Memory | `python -m evals.memory.run` | 22 of 22 messages judged right |
+| Report checker | `python -m evals.report.verifier` | 33 of 33 planted errors caught, no false alarms |
 
 ## Choosing the context length
 

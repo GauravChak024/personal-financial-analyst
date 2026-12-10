@@ -5,6 +5,7 @@ import { ToolError } from '../../lib/errors.js';
 import { createEvidenceRepo } from '../evidence.js';
 import { createSqlRunner } from '../sql-runner.js';
 import { getSchema, listAccounts, listCategories } from './catalog.js';
+import { createCalculatorHandlers } from '../../calculators/tools.js';
 import { anomaliesTool, spendingReviewTool, subscriptionsTool } from './insights.js';
 import { ROW_LEVEL_TOOLS, TOOL_SPECS, schemaOf } from './schemas.js';
 import { searchTransactions } from './search.js';
@@ -44,6 +45,7 @@ export function createFinanceTools({ db, cfg = {}, now = () => Date.now(), runne
     anomalies: (a) => anomaliesTool(db, a),
     list_categories: () => listCategories(db),
     list_accounts: () => listAccounts(db),
+    ...createCalculatorHandlers({ db, now }),
     ...(tax ?? {}),   // the tax tools' handlers (tax/tools.js); absent in tests that don't need them
     ...(docs ?? {}),  // search_docs (docs/index.js); it reads ctx.rowsAllowed to keep personal documents private
   };

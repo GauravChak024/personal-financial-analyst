@@ -179,3 +179,15 @@ expired policy win sometimes.
 ### 25. A thumbs-down becomes a test
 
 **Chosen:** a person rewrites the question on made-up data, and it joins the eval set. **Instead of:** using real questions, which would put private data in git.
+
+## Planning ahead
+
+### 26. Calculators, not generated code
+
+**Chosen:** six typed calculators with tests against closed formulas. **Instead of:** running code the model writes, where a wrong formula looks as confident as a right one.
+**Learned:** on "prepay or invest" the model got both figures right and the conclusion wrong. The tool now makes the comparison too.
+
+### 27. A report keeps only what it can prove
+
+**Chosen:** each section is written from its own tool results, and a sentence whose figure isn't there is removed. **Why stricter than the chat:** a saved report gets
+read later, without the evidence beside it. **Measured:** 33 of 33 planted errors caught, no false alarms.

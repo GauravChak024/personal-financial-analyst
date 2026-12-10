@@ -22,6 +22,7 @@ import { mcpRouter } from './mcp/routes.js';
 import { createMemoryFeature } from './memory/index.js';
 import { createProvidersRepo, seedDefaults } from './providers/repo.js';
 import { testProvider } from './providers/test.js';
+import { createReportsFeature } from './reports/index.js';
 import { settingsRouter } from './settings/routes.js';
 import { createRulesService } from './tax/rules.js';
 import { taxRouter } from './tax/routes.js';
@@ -48,9 +49,10 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   const tools = createFinanceTools({ db, cfg, now, tax: createTaxToolHandlers({ rules, tax, investments, now }), docs: docs.toolHandlers });
   const memory = createMemoryFeature({ db, providers, gate, worker });
   const chat = createChatService({ db, cfg, providers, gate, worker, memory, titleClient: titles, now });
+  const reports = createReportsFeature({ db, tools, gate, providers, worker });
 
   const app = express();
-  app.locals = Object.assign(app.locals, { docs });   // main.js starts its background work
+  app.locals = Object.assign(app.locals, { docs, reports });   // main.js starts their background work
   app.disable('x-powered-by');
   app.use(localOnly(cfg));
   app.use(express.json({ limit: '1mb' }));
@@ -67,6 +69,7 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   app.use('/api', memory.router);
   app.use('/api', chatRouter({ chat, evidence: tools.evidence }));
   app.use('/api', createFeedbackFeature({ db, cfg }).router);
+  app.use('/api', reports.router);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' }));
 
   // no-cache = ask every time, so an updated page never runs with an old stylesheet

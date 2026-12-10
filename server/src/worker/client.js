@@ -57,9 +57,10 @@ export function createWorkerClient({ baseUrl, fetchImpl = fetch }) {
     retrieve: (req) => post('/retrieve', req, { timeoutMs: MINUTE }),
     ragStatus: () => call('GET', '/rag/status', null, { timeoutMs: 5_000 }),
 
-    // chat
+    // chat and reports
     extractFacts: (req) => post('/memory/extract', req, { timeoutMs: modelTime(req.llm), needs: 'proposals' }),
     compact: (req) => post('/compact', req, { timeoutMs: modelTime(req.llm), needs: 'compacted' }),
+    writeSection: (req, { signal } = {}) => post('/report/section', req, { timeoutMs: modelTime(req.llm, 2), needs: 'markdown', signal }),
     /** One chat turn: yields the agent's events as they arrive. Aborting the signal stops the agent. */
     async* chat(req, { signal } = {}) {
       yield* readNdjson((await send('POST', '/chat', req, signal)).body);

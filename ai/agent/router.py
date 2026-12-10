@@ -42,6 +42,11 @@ What is allowed, covered or required under the user's own lease, loan or policy 
 documents and says when they don't cover it), not out-of-scope.
 documents-and-payments: only when the question compares the two, what a document says with what was really paid.
 
+Calculations (financial-calculators): the question gives the figures of a plan or a loan and wants a result (SIP, goal,
+return, FD or RD, inflation, EMI, prepayment), or asks when the user will reach an amount at their current savings.
+What a loan agreement says about prepaying is documents-qa; EMIs actually paid are spending-questions; a salary, its
+tax or take-home pay is tax-check. "Prepay or invest" with figures is a calculation; "which fund" is out-of-scope.
+
 thinking: true only for free-sql questions; false for everything else.
 
 Examples:
@@ -73,6 +78,10 @@ Examples:
 "what rent does my agreement say" → documents-qa, false
 "does the rent I pay match my rental agreement" → documents-and-payments, false
 "am I paying the EMI my loan agreement says" → documents-and-payments, false
+"what will a 5,000 SIP be worth in 15 years" → financial-calculators, false
+"what's the EMI on a 40 lakh loan at 9% for 20 years" → financial-calculators, false
+"I bought shares for 1 lakh and sold them for 1.6 lakh after 4 years, what return is that" → financial-calculators, false
+"how long until I have saved 5 lakh" → financial-calculators, false
 "how much did I pay in EMIs this year" → spending-questions, false
 A follow-up ("and the month before?", "what about Zomato?") keeps the previous question's kind: after a simple total
 it is spending-questions, after a list it is transactions-lookup."""
