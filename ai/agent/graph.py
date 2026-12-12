@@ -22,7 +22,7 @@ from langgraph.runtime import Runtime
 from ai.agent import compaction, history, numbers, prompts, router, skills, versions
 from ai.agent.llm_stream import AssistantTurn, is_local, stream_chat
 from ai.agent.mcp_tools import ToolBox
-from ai.agent.schemas import Budget, ChatLLMConfig
+from ai.agent.schemas import Budget, ChatLLMConfig, UnseenTurn
 from ai.memory import chat_block
 from ai.memory.schemas import MemoryFact
 
@@ -45,6 +45,7 @@ class Ctx:
     stream: Callable[..., Any] = field(default=stream_chat)  # injectable for tests
     router_chat: Callable[..., Any] | None = None
     memory: list[MemoryFact] = field(default_factory=list)  # the user's confirmed facts
+    unseen: list[UnseenTurn] = field(default_factory=list)  # turns answered from Node's cache
 
 
 def new_turn(question: str, thinking: bool | None, budget: Budget) -> dict:
@@ -60,7 +61,7 @@ def new_turn(question: str, thinking: bool | None, budget: Budget) -> dict:
 async def route_node(state: State, runtime: Runtime[Ctx]) -> dict:
     ctx = runtime.context
     turn = dict(state["turn"])
-    msgs = list(state.get("messages") or [])
+    msgs = list(state.get("messages") or []) or history.unseen_messages(ctx.unseen)
     ctx.emit({"type": "status", "text": "Routing"})
     r = await asyncio.to_thread(router.route, turn["question"], history.last_exchange(msgs), ctx.llm, ctx.router_chat)
     skill = skills.load_all()[r.skill]
@@ -90,7 +91,7 @@ async def agent_node(state: State, runtime: Runtime[Ctx]) -> dict:
     specs = ctx.toolbox.specs(list(skill.tools)) if use_tools and ctx.toolbox else None
     summary, recent = compaction.view(state.get("summary"), msgs)  # last WINDOW questions verbatim, older as lines
     system = prompts.system(skill, ctx.today, ctx.budget.tool_calls - turn["tool_calls_used"], bool(specs), ctx.memory,
-                            compaction.block(summary))
+                            compaction.block(summary), prompts.wants_chart(turn["question"]))
     # The forced answer only words results already fetched: thinking off keeps it fast (f03 timed out here).
     thinking = turn["thinking"] and not (turn["force_answer"] and turn["tool_calls_used"]) and not turn["empty_retries"]
     ctx.emit({"type": "status", "text": "Thinking" if thinking else "Answering"})

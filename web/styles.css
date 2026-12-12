@@ -119,6 +119,9 @@ main:has(#page-chat:not([hidden])) { max-width: none; padding: 0; }
 .nowrap { white-space: nowrap; }
 .break { overflow-wrap: anywhere; }
 
+.chart { margin: .8rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.chart figcaption { margin-bottom: .6rem; font-size: .9rem; font-weight: 600; }
+.chart-box { position: relative; }
 .quote { margin: .4rem 0; padding-left: .8rem; border-left: 3px solid var(--line); white-space: pre-wrap; }
 
 .menu-button { padding: 0 .45rem; border: 0; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1.5; }
@@ -169,6 +172,11 @@ main:has(#page-chat:not([hidden])) { max-width: none; padding: 0; }
 .side-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .side-head h2 { margin: 0; }
 .evidence { min-height: 0; overflow-y: auto; padding: 1rem 1.2rem; border-left: 1px solid var(--line); }
+.steps { margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; gap: .15rem; margin: .7rem 0; font-size: .88rem; }
+.track { height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
+.bar { height: 100%; border-radius: 4px; background: var(--series-1); }
+.bar.tool { background: var(--series-2); }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0; font-size: .88rem; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
@@ -180,6 +188,7 @@ main:has(#page-chat:not([hidden])) { max-width: none; padding: 0; }
 .remember .actions { margin-left: auto; }
 
 /* ── other pages ── */
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; gap: .8rem; margin: 1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .narration { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
 .report { max-width: 46rem; margin-top: 1.5rem; }
 .report em { color: var(--muted); font-size: .8rem; font-style: normal; overflow-wrap: anywhere; }

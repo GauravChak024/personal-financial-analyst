@@ -22,6 +22,14 @@ class Budget(BaseModel):
     seconds: float = Field(default=60, gt=0, le=600)
 
 
+class UnseenTurn(BaseModel):
+    """A question Node answered from its cache: taken into the history when the conversation has none."""
+
+    question: str
+    answer: str
+    tools: list[dict] = Field(default_factory=list, max_length=20)  # {name, args, summary, evidence_id}
+
+
 class ChatRequest(BaseModel):
     conversation_id: str = Field(min_length=1, max_length=200)
     message_id: str | None = None
@@ -32,6 +40,7 @@ class ChatRequest(BaseModel):
     today: str | None = None  # YYYY-MM-DD; the user's date (Node's clock, IST)
     thinking: bool | None = None  # None: the router decides; true/false: "ask again with thinking" and friends
     memory: list[MemoryFact] = Field(default_factory=list, max_length=50)  # confirmed facts, newest first
+    unseen: list[UnseenTurn] = Field(default_factory=list, max_length=50)
 
 
 class AgentError(Exception):

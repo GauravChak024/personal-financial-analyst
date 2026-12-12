@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 
 from ai.agent.skills import Skill
@@ -23,16 +24,30 @@ REPAIR = ("Check your answer against the tool results: these figures don't appea
 FORCE = ("The tool budget for this question is used up. Answer now from the tool results you already have, and say "
          "plainly what you couldn't check.")
 
+CHART = ("The user asked to see a chart. The app draws it under your answer from the rows of your tool call, so call the "
+         "tool that gives that breakdown (by category, merchant or month). The user already sees every row in the chart, so "
+         "this replaces any other instruction about listing rows: answer with one or two plain sentences and no list. Give "
+         "the total and the two or three largest figures. Don't mention the chart itself.")
+_CHART_WORDS = re.compile(r"\b(charts?|graphs?|plots?|pie|visuali[sz]e|diagram)\b", re.IGNORECASE)
+
+
+def wants_chart(question: str) -> bool:
+    """The same words as web/lib/chart-specs.js wantsChart (less "trend", which is also an ordinary question)."""
+    return bool(_CHART_WORDS.search(question))
+
+
 EMPTY = ("Your last reply was empty. Write the answer for the user now, from the tool results above, in 1–4 sentences. "
          "Say plainly what you couldn't find.")
 
 
 def system(skill: Skill, today: str, tool_budget: int, tools_available: bool,
-           memory: list[MemoryFact] | None = None, earlier: str = "") -> str:
+           memory: list[MemoryFact] | None = None, earlier: str = "", chart: bool = False) -> str:
     fy = financial_year(today)
     tail = f"Today is {today} (financial year {fy})."
     if tools_available:
         tail += f" You may call at most {tool_budget} tools for this question."
+    if chart and tools_available:
+        tail += f"\n{CHART}"
     facts = chat_block.block(memory or [])  # the user's confirmed facts change rarely: after the skill, before the date
     facts_part = f"{facts}\n\n" if facts else ""
     earlier_part = f"{earlier}\n\n" if earlier else ""  # compacted older questions: change rarely

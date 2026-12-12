@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 import httpx
 
 from ai.agent.schemas import AgentError
-from ai.llm import LOCAL_HOSTS, LLMConfig
+from ai.llm import LOCAL_HOSTS, LLMConfig, disarmed
 
 FAST_MAX_TOKENS = 1024
 THINK_MAX_TOKENS = 8192
@@ -42,7 +42,7 @@ def is_local(cfg: LLMConfig) -> bool:
 
 
 def body(cfg: LLMConfig, messages: list[dict], tools: list[dict] | None, tool_choice: str, thinking: bool) -> dict:
-    b: dict = {"model": cfg.model, "messages": messages, "stream": True, "stream_options": {"include_usage": True},
+    b: dict = {"model": cfg.model, "messages": disarmed(messages), "stream": True, "stream_options": {"include_usage": True},
                "max_tokens": THINK_MAX_TOKENS if thinking else FAST_MAX_TOKENS}
     if is_local(cfg):
         b["chat_template_kwargs"] = {"enable_thinking": thinking}

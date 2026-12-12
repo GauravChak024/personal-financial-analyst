@@ -95,6 +95,13 @@ test('a question: events relayed in order; question, answer, tool call, evidence
   const trace = db.prepare('SELECT * FROM traces WHERE message_id = ?').get(mid);
   assert.deepEqual([trace.provider, trace.model, trace.prompt_tokens, trace.completion_tokens, trace.ttft_ms, trace.cache_tokens],
     ['Local LLM (llama.cpp)', 'llm', 1820, 96, 140, 1500]);
+
+  const { body: steps } = await api(`/api/messages/${mid}/trace`);
+  assert.deepEqual([steps.model_calls, steps.tool_calls, steps.prompt_tokens, steps.cached], [1, 1, 1820, false]);
+  assert.deepEqual(steps.steps.map((s) => s.type).sort(), ['model', 'tool']);
+  assert.equal(steps.steps.find((s) => s.type === 'tool').evidence_id, evId);
+  assert.ok(steps.steps.every((s) => s.start_ms >= 0));
+  assert.equal((await api(`/api/messages/${uid}/trace`)).status, 404, 'a question has no steps');
 });
 
 test('a follow-up in the same conversation; "ask again with thinking" is passed on', async () => {

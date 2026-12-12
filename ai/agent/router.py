@@ -22,6 +22,8 @@ Choosing between the data skills:
 - free-sql only when one breakdown can't answer it: a value per month across months, comparing two periods,
   averages over months, rankings within each group, streaks, price changes over time.
 
+A chart, graph or pie is only a way of showing the answer: route by what it should show.
+
 Reviewing spending (spending-review): how spending compares with the user's own usual ("more than usual",
 "review my spending", "what changed", "how can I cut back"), subscriptions and recurring payments, price rises,
 duplicate or unusual charges. A plain total for a period stays spending-questions; a value per month across months
@@ -51,6 +53,8 @@ thinking: true only for free-sql questions; false for everything else.
 
 Examples:
 "how much did I spend on swiggy last month" → spending-questions, false
+"show me a pie chart of my spending by category this year" → spending-questions, false
+"graph my spending per month" → spending-questions, false
 "what did I spend most on in January" → spending-questions, false
 "list my ATM withdrawals in January" → transactions-lookup, false
 "what's the most expensive thing I bought on my card" → transactions-lookup, false

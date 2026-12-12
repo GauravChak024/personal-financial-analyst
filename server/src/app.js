@@ -11,6 +11,7 @@ import { createLlmGate } from './chat/llm-gate.js';
 import { createTitleClient } from './chat/title-client.js';
 import { createFinanceTools } from './chat/tools/index.js';
 import { ROOT } from './config.js';
+import { moneyRouter } from './dashboard/routes.js';
 import { createDocsFeature } from './docs/index.js';
 import { createFeedbackFeature } from './feedback/index.js';
 import { localOnly } from './http/security.js';
@@ -63,6 +64,7 @@ export function createApp({ db, secrets, cfg, worker = null, tester = testProvid
   app.use('/api/settings', settingsRouter({ providers, tester, listModels }));
   app.use('/api', importRouter({ db, providers, worker, uploadsDir, onCommitted: categoriser.afterImport }));
   app.use('/api', categoriseRouter({ db, categoriser }));
+  app.use('/api', moneyRouter({ db }));
   app.use('/api', taxRouter({ rules, tax, now, onApproved: investments.reclassify }));
   app.use('/api', investmentsRouter({ investments }));
   app.use('/api', docs.router);

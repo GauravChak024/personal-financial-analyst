@@ -1,5 +1,6 @@
 // The Chat page: conversations on the left, the thread in the middle, evidence on the right.
 import { api, button, el, fill, muted } from '../lib/util.js';
+import { autoChart } from './answer-chart.js';
 import { conversationList } from './conversations.js';
 import { showEvalCases } from './eval-cases.js';
 import { showEvidence } from './evidence.js';
@@ -7,11 +8,12 @@ import { loadRatings } from './feedback.js';
 import { messageNode } from './message.js';
 import { loadProposals, stopWatching, watchProposals } from './remember.js';
 import { applyEvent, askStream } from './stream.js';
+import { showTrace } from './trace.js';
 
 const TITLE_DELAY_MS = 4000;   // a better title is written in the background after the first answer
 const SUGGESTIONS = [
   'How much did I spend on food delivery in the last 3 months?',
-  'What did I spend last month, by category?',
+  'Show last month\'s spending by category as a pie chart',
   'Which subscriptions am I paying for?',
   'Will I have to pay more tax this year?',
 ];
@@ -76,7 +78,7 @@ function closePanel() {
 function nodeFor(m, i) {
   const question = state.messages.slice(0, i).findLast((x) => x.role === 'user')?.content;
   return messageNode(m, { question, busy: Boolean(state.running), hosted: state.hosted, redraw, ask, askHosted,
-    openEvidence: (id) => showEvidence(ui.evidence, id, closePanel) });
+    openEvidence: (id) => showEvidence(ui.evidence, id, closePanel), openTrace: (id) => showTrace(ui.evidence, id, closePanel) });
 }
 
 function draw() {
@@ -120,7 +122,7 @@ async function ask(text, { thinking = null, hosted = false } = {}) {
   }
   state.running = null;
   setBusy(false);
-  await afterAnswer();
+  await afterAnswer(question);
 }
 
 function setBusy(busy) {
@@ -131,13 +133,14 @@ function setBusy(busy) {
   if (!busy) ui.input.focus();
 }
 
-/** Show the stored answer, then what background work adds: a title, facts to remember. */
-async function afterAnswer() {
+/** Show the stored answer, then what background work adds: a title, a chart, facts to remember. */
+async function afterAnswer(question) {
   if (state.id) await open(state.id).catch(draw); else draw();
   await ui.list.load().catch(() => {});
   if (state.messages.length === 2) setTimeout(() => ui.list.load().catch(() => {}), TITLE_DELAY_MS);
   const last = state.messages.at(-1);
   if (last?.status !== 'done') return;
+  autoChart(last, question, redraw);
   watchProposals(state.id, last.id, redraw);
 }
 

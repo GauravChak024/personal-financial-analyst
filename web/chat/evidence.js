@@ -1,5 +1,7 @@
 // The evidence panel: what one tool call was asked, its totals, every row it returned and the SQL it ran.
 import { api, button, el, fill, folded, muted, plural, table, tableRow } from '../lib/util.js';
+import { chartFigure } from '../lib/charts.js';
+import { chartFor } from '../lib/chart-specs.js';
 import { toolLabel } from './stream.js';
 
 const MAX_ROWS = 500;
@@ -29,11 +31,12 @@ export async function showEvidence(panel, id, onClose) {
   fill(panel, head('Evidence'), muted('Loading…'));
   try {
     const ev = await api('GET', `/api/evidence/${encodeURIComponent(id)}`);
-    const result = ev.result ?? {}, single = facts(result);
+    const result = ev.result ?? {}, single = facts(result), chart = chartFor(ev.tool, result);
     fill(panel, head(toolLabel(ev.tool)),
       muted([ev.tool, plural(ev.row_count ?? 0, 'row'), ev.ms === null ? '' : `${ev.ms} ms`].filter(Boolean).join(' · ')),
       result.error ? el('p', { class: 'bad' }, result.error) : null,
       single.length ? el('dl', { class: 'facts' }, ...single.flatMap(([k, v]) => [el('dt', {}, words(k)), el('dd', {}, String(v))])) : null,
+      chart ? chartFigure(chart) : null,
       el('h3', {}, 'Rows'), rowsTable(result), result.rows?.length > MAX_ROWS ? muted(`The first ${MAX_ROWS} rows.`) : null,
       ev.sql ? folded('SQL as run', el('pre', { class: 'mono' }, ev.sql)) : null,
       folded('What the model asked for', el('pre', { class: 'mono' }, JSON.stringify(ev.args, null, 2))));

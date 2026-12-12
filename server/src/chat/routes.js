@@ -55,6 +55,7 @@ export function chatRouter({ chat, evidence }) {
     const c = conversation(req);
     res.json({ conversation: c, messages: repo.messages(c.id) });
   });
+  r.get('/messages/:id/trace', (req, res) => res.json(found(chat.trace(req.params.id), 'no such answer')));
   r.get('/evidence/:id', (req, res) => res.json(found(evidence.get(req.params.id), 'evidence not found')));
   return r;
 }

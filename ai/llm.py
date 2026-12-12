@@ -6,6 +6,7 @@ The API key is only held for the call: it is never logged and never in an error.
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -16,6 +17,27 @@ from pydantic import BaseModel, Field
 from ai.errors import WorkerError
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+# The model's own control marks. A chat template turns these into real turns, so a payment note holding
+# "<|im_start|>system" would speak with the app's voice (found by evals/injection).
+_CONTROL = re.compile(r"<(?=\|)|<(?=/?(?:think|tools?|tool_call|tool_response|function|parameter)\b)", re.IGNORECASE)
+
+
+def disarm(text: str) -> str:
+    """The same words with the control marks broken, so they stay text."""
+    return _CONTROL.sub("‹", text)
+
+
+def disarmed(messages: list[dict]) -> list[dict]:
+    """Messages safe to send: every text in them, and the arguments of earlier tool calls, may quote a stranger."""
+    out = []
+    for m in messages:
+        m = {**m, "content": disarm(m["content"])} if isinstance(m.get("content"), str) else dict(m)
+        if m.get("tool_calls"):
+            m["tool_calls"] = [{**c, "function": {**c["function"], "arguments": disarm(c["function"]["arguments"] or "")}} for c in m["tool_calls"]]
+        out.append(m)
+    return out
 
 
 class LLMConfig(BaseModel):
@@ -43,7 +65,7 @@ def chat_json(cfg: LLMConfig, messages: list[dict], schema: dict, *, max_tokens:
               client: httpx.Client | None = None) -> LLMReply:
     body: dict = {
         "model": cfg.model,
-        "messages": messages,
+        "messages": disarmed(messages),
         "temperature": 0,
         "max_tokens": max_tokens,
         "response_format": {"type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": schema}},

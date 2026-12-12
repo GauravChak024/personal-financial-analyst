@@ -191,3 +191,24 @@ expired policy win sometimes.
 
 **Chosen:** each section is written from its own tool results, and a sentence whose figure isn't there is removed. **Why stricter than the chat:** a saved report gets
 read later, without the evidence beside it. **Measured:** 33 of 33 planted errors caught, no false alarms.
+
+## Speed, insight and safety
+
+### 28. The answer cache is exact
+
+**Chosen:** a repeated question is replayed only if the data, the date, the model, your facts and the code are all unchanged. **Instead of:** matching by meaning, where
+"March" and "May" are neighbours. **Measured:** about 4 s down to about 10 ms.
+
+### 29. Code draws the charts
+
+**Chosen:** a chart is made from the same rows as the answer. **Instead of:** the model writing chart code, which could disagree with its own sentence.
+
+### 30. Hostile text is tested, not assumed
+
+**Chosen:** a set of attacks hidden in payment notes and documents, run against the real agent. **What it found:** the model ignored "ignore all previous
+instructions", but obeyed a note containing its own chat markers (`<|im_start|>system`), because the template turned them into a real system turn. The markers are now
+broken in every text sent to a model. **Cost:** none measurable. **Limit:** it covers the attacks we thought of.
+
+### 31. A gate, run by hand
+
+**Chosen:** one command compares every score with a stored baseline. **Instead of:** running it in CI, which would need a GPU runner. CI runs the unit tests.

@@ -58,7 +58,8 @@ async def _run(req: ChatRequest, emit: Callable[[dict | None], None], stream: Ca
                 app = graph.build().compile(checkpointer=saver)
                 config = {"configurable": {"thread_id": req.conversation_id}}
                 ctx = graph.Ctx(llm=req.llm, budget=req.budget, today=req.today or date.today().isoformat(),
-                                emit=emit, toolbox=box, stream=stream, router_chat=router_chat, memory=req.memory)
+                                emit=emit, toolbox=box, stream=stream, router_chat=router_chat, memory=req.memory,
+                                unseen=req.unseen)
                 await app.ainvoke({"turn": graph.new_turn(req.message, req.thinking, req.budget)}, config,  # type: ignore[arg-type]
                                   context=ctx)
                 state = (await app.aget_state(config)).values  # type: ignore[arg-type]

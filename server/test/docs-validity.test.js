@@ -2,6 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { todayIst } from '../src/lib/dates.js';
+import { openDb } from '../src/db/index.js';
 import { correctiveSearch } from '../src/docs/corrective.js';
 import { leaveOut, validityOf } from '../src/docs/validity.js';
 import { pdfBytes, startDocsApp } from './docs-fixtures.js';
@@ -90,4 +91,14 @@ test('upload with dates, see the status, search without it, find it for its own 
   assert.equal(again.body.validity, 'active', 'dates cleared: valid again');
   assert.equal((await app.api('/api/documents/999', { method: 'PATCH', body: {} })).status, 404);
   assert.equal((await app.api('/api/documents')).body.rows.length, 2, 'nothing is ever deleted by itself');
+});
+
+test('changing the dates changes the data version, so a cached answer is not repeated', () => {
+  const db = openDb(':memory:');
+  db.prepare(`INSERT INTO documents (collection, doc_type, title, mime, size_bytes, content_hash, created_at, updated_at)
+    VALUES ('personal','policy','P','text/plain',1,'h','t','t')`).run();
+  const v = () => db.prepare('SELECT version FROM data_version').get().version;
+  const before = v();
+  db.prepare(`UPDATE documents SET valid_until = '2025-01-01'`).run();
+  assert.equal(v(), before + 1);
 });

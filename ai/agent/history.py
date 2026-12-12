@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 
+from ai.agent.schemas import UnseenTurn
+
 
 def finished_messages(msgs: list[dict], turn: dict) -> list[dict]:
     """The history after a turn: this turn's tool results as summary + evidence id, internal prompts, a repair
@@ -43,6 +45,22 @@ def fallback_answer(turn: dict, why: str) -> str:
     lines = "\n".join(f"- {s}" for s in found[-6:])
     return (f"I couldn't finish writing the answer{f' ({why})' if why else ''}. What the tools found:\n{lines}\n"
             "Open the tool chips for the full results, or ask again.")
+
+
+def unseen_messages(turns: list[UnseenTurn]) -> list[dict]:
+    """Cached answers as finished history (the shape finished_messages leaves), so a follow-up has its context."""
+    out: list[dict] = []
+    for n, t in enumerate(turns):
+        out.append({"role": "user", "content": t.question})
+        calls = [(f"cached_{n}_{i}", c) for i, c in enumerate(t.tools)]
+        if calls:
+            out.append({"role": "assistant", "content": "", "tool_calls": [
+                {"id": cid, "type": "function", "function": {"name": c.get("name") or "", "arguments": json.dumps(c.get("args") or {})}}
+                for cid, c in calls]})
+            out += [{"role": "tool", "tool_call_id": cid, "content": json.dumps(
+                {"summary": c.get("summary"), "evidence_id": c.get("evidence_id")}, ensure_ascii=False)} for cid, c in calls]
+        out.append({"role": "assistant", "content": t.answer})
+    return out
 
 
 def last_exchange(msgs: list[dict]) -> tuple[str, str] | None:

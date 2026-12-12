@@ -53,6 +53,7 @@
     }
   },
   "budgets": { "chatToolCalls": 6, "chatSeconds": 60, "sqlTimeoutMs": 3000, "sqlRowLimit": 500, "compactAtFraction": 0.6 },
+  "chat": { "_note": "Answer a repeated first question from the stored answer while nothing it depends on has changed.", "answerCache": true },
   "feedback": { "_note": "Where disliked answers go once you rewrite them as test questions.", "casesFile": "evals/chat/feedback_cases.jsonl" },
   "categorisation": {
     "_note": "Rules, then the trained model, then the LLM. Below a threshold, a row waits for you; so does every LLM answer until this many fixes exist.",

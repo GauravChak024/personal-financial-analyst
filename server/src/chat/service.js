@@ -1,10 +1,13 @@
-// One chat turn: store the question, ask the agent, pass its events on, store the result.
+// One chat turn: store the question, answer it from the cache or the agent, pass the events on, store the result.
 import { todayIst } from '../lib/dates.js';
 import { ValidationError, WorkerError } from '../lib/errors.js';
 import { modelFor } from '../providers/targets.js';
+import { createAnswerCache, unseenTurns } from './answer-cache.js';
 import { createCompactor } from './compaction.js';
+import { createEvidenceRepo } from './evidence.js';
 import { createChatRepo } from './repo.js';
 import { createTitleWriter } from './titles.js';
+import { answerTrace } from './trace.js';
 import { createTurnRecorder } from './turn-recorder.js';
 
 const MAX_MESSAGE_CHARS = 4000;
@@ -23,6 +26,8 @@ export function createChatService({ db, cfg, providers, gate, worker, memory = n
   const repo = createChatRepo(db);
   const titles = createTitleWriter({ repo, providers, gate, client: titleClient });
   const compactor = createCompactor({ providers, gate, worker, fraction: compactAtFraction });
+  const evidence = createEvidenceRepo(db);
+  const cache = createAnswerCache({ db, repo, evidence, enabled: cfg.chat?.answerCache ?? true });
   const turns = new Map();   // the turns running now: message id → { conversationId, rowsAllowed }
   repo.abortStale();
 
@@ -40,12 +45,28 @@ export function createChatService({ db, cfg, providers, gate, worker, memory = n
     return { conversation, message, thinking, target: modelFor(providers, 'chat') };
   }
 
+  /** Answer from the cache: the same events as a live answer, without a model. */
+  function replay(stored, { conversation, answer }, emit) {
+    const copy = cache.copyEvidence(stored, answer);
+    emit({ type: 'route', skill: stored.skill, thinking: stored.thinking });
+    for (const c of copy.tool_calls) {
+      emit({ type: 'tool_call', id: c.id, name: c.name, args: c.args });
+      emit({ type: 'tool_result', id: c.id, name: c.name, evidence_id: c.evidence_id, summary: c.summary });
+    }
+    emit({ type: 'final', answer: stored.content, evidence_ids: copy.evidence_ids, skill: stored.skill, model: stored.model,
+      thinking: stored.thinking, budget_exhausted: false, data_left_laptop: false, cached: true });
+    repo.finishMessage(answer.id, { ...stored, ...copy, data_left_laptop: false, cached_from: stored.cached_from ?? stored.id });
+    const original = repo.getConversation(stored.conversation_id);
+    if (original?.title_source === 'auto') repo.setAutoTitle(conversation.id, original.title);
+  }
+
   /** What the agent gets for one question. */
-  const agentRequest = ({ turn, conversation, answer }) => ({
+  const agentRequest = ({ turn, conversation, answer, earlier }) => ({
     conversation_id: conversation.id, message_id: answer.id, message: turn.message, thinking: turn.thinking, llm: turn.target.llm,
     mcp: { url: `http://${cfg.app.host ?? '127.0.0.1'}:${cfg.app.port}/mcp`, headers: { 'x-pfa-conversation': conversation.id, 'x-pfa-message': answer.id } },
     budget: { tool_calls: chatToolCalls, seconds: chatSeconds },
     today: turn.today, memory: turn.memory,
+    unseen: unseenTurns(earlier),   // answered from the cache, so the agent doesn't know about them
   });
 
   /** Ask the agent and pass its events on. Returns the error that ended the turn, if any. */
@@ -77,6 +98,7 @@ export function createChatService({ db, cfg, providers, gate, worker, memory = n
 
   /** Run a checked turn. emit(event) sends each event to the browser. Never throws. */
   async function run({ conversation: existing, message, thinking, target }, emit, signal) {
+    const earlier = existing ? repo.messages(existing.id) : [];
     const conversation = existing ?? repo.createConversation({ title: autoTitle(message) });
     const question = repo.addMessage({ conversationId: conversation.id, role: 'user', content: message, thinkingRequested: thinking });
     const answer = repo.addMessage({ conversationId: conversation.id, role: 'assistant', status: 'streaming' });
@@ -87,18 +109,25 @@ export function createChatService({ db, cfg, providers, gate, worker, memory = n
 
     // Memory facts are the user's own words, so an aggregates-only model doesn't get them.
     const turn = { message, thinking, target, today: todayIst(now()), memory: target.rowsAllowed ? memory?.forChat() ?? [] : [] };
+    const context = earlier.length ? null : cache.context(turn);   // only a first question can be cached
+    const stored = context && cache.find(turn, context);
+    if (stored) {
+      replay(stored, { conversation, answer }, emit);
+      return outcome('done');
+    }
 
     const rec = createTurnRecorder();
     turns.set(answer.id, { conversationId: conversation.id, rowsAllowed: target.rowsAllowed, started_at: new Date(now()).toISOString() });
-    const error = await askAgent(agentRequest({ turn, conversation, answer }), { target, rec, emit, signal });
+    const error = await askAgent(agentRequest({ turn, conversation, answer, earlier }), { target, rec, emit, signal });
     turns.delete(answer.id);
     if (error) emit({ type: 'error', ...error });
 
     const status = signal?.aborted ? 'aborted' : error || rec.state.error ? 'error' : 'done';
-    repo.finishMessage(answer.id, rec.result({ status, dataLeavesLaptop: target.dataLeavesLaptop, error }));
+    const finished = repo.finishMessage(answer.id, rec.result({ status, dataLeavesLaptop: target.dataLeavesLaptop, error }));
     repo.touchConversation(conversation.id);
     if (status !== 'done') return outcome(status);
 
+    if (context) cache.store(turn, context, finished);
     const answers = repo.messages(conversation.id).filter((m) => m.role === 'assistant' && m.status === 'done');
     if (answers.length === 1) titles.afterFirstAnswer(conversation.id, message);
     memory?.afterAnswer({ conversationId: conversation.id, messageId: answer.id, message });
@@ -114,9 +143,14 @@ export function createChatService({ db, cfg, providers, gate, worker, memory = n
 
   return {
     begin, run, titles, compactor, repo,
+    /** Every step behind one answer, on a common clock; null for an unknown message. */
+    trace(messageId) {
+      const message = repo.getMessage(messageId);
+      return message?.role === 'assistant' ? answerTrace(message, repo.traces(messageId), evidence.forMessage(messageId)) : null;
+    },
     /** For the MCP tools: may this running turn see individual rows? */
     turnPrivacy: (messageId) => turns.get(messageId) ?? null,
     status: () => ({ running: [...turns.entries()].map(([id, t]) => ({ message_id: id, ...t })), hosted: hosted(), gate: gate.status(),
-      titles: titles.status(), compaction: compactor.status() }),
+      titles: titles.status(), compaction: compactor.status(), cache: cache.status() }),
   };
 }
