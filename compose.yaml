@@ -1,0 +1,138 @@
+# The whole stack in containers. Needs Docker with an NVIDIA GPU, and the model files in models/ (tools/models.py download llm embed rerank).
+#
+#   docker compose --profile demo up -d --build  made-up data, http://127.0.0.1:8710
+#   docker compose up -d --build                 an empty app for your own data, http://127.0.0.1:8700
+#   docker compose --profile demo down           stop all of it, demo or not. Adding -v also DELETES your data.
+#
+# Stop the Windows copy first (stop.ps1): both use the GPU and the same ports.
+#
+# All containers share one network ("net"), like a Kubernetes pod. So every address is 127.0.0.1, as on Windows, and the
+# app's privacy and host checks hold unchanged. Only the app's own ports are published, and only on this machine.
+name: pfa
+
+x-locked: &locked
+  network_mode: "service:net"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-llama: &llama
+  <<: *locked
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda13-b12316
+  volumes: ["./models:/models:ro"]
+
+x-worker: &worker
+  <<: *locked
+  image: pfa-worker
+  build: { context: ., target: worker }
+
+x-server: &server
+  <<: *locked
+  image: pfa-server
+  build: { context: ., target: server }
+
+x-demo: &demo
+  PFA_TODAY: "2026-03-31"
+  PFA_DATA_DIR: data/synthetic
+  PFA_PORT: "8710"
+  PFA_WORKER_PORT: "8721"
+  PFA_WORKER_URL: http://127.0.0.1:8721
+  PFA_RAG_DIR: /app/data/synthetic/rag
+  PFA_CATEGORISER_DIR: /app/data/synthetic/categoriser
+  PFA_AGENT_DB: /app/data/synthetic/agent.db
+
+services:
+  net:
+    image: pfa-server
+    build: { context: ., target: server }
+    command: ["sleep", "infinity"]
+    init: true
+    ports: ["127.0.0.1:8700:8700", "127.0.0.1:8710:8710"]
+
+  # ── Models. The arguments match "servers" in config.example.json; ai/tests/test_docker.py checks that. ──
+  llm:
+    <<: *llama
+    command: >-
+      -m /models/Qwen3.5-9B-Q4_K_M.gguf --host 127.0.0.1 --port 8090
+      -c 65536 -ngl 999 -ctk q8_0 -ctv q8_0 -fa on -ub 1024 -b 2048 -t 16 -np 1 --jinja --cache-ram 2048
+      --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.0 --presence-penalty 1.5
+    environment:
+      # The image brings its own datacentre driver library, which finds no GPU under WSL. This puts the host's first.
+      LD_LIBRARY_PATH: /usr/lib/x86_64-linux-gnu
+      # It also asks for a driver with CUDA 13.5. Any CUDA 13 driver runs it (tested on 13.4).
+      NVIDIA_DISABLE_REQUIRE: "1"
+    deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }] } } }
+    healthcheck: { test: ["CMD", "curl", "-f", "http://127.0.0.1:8090/health"], interval: 5s, start_period: 5m }
+
+  embed:
+    <<: *llama
+    command: >-
+      -m /models/Qwen3-Embedding-0.6B-Q8_0.gguf --host 127.0.0.1 --port 8091
+      --embedding --pooling last -ngl 0 -c 8192 -ub 8192 -t 4 -np 2
+    healthcheck: { test: ["CMD", "curl", "-f", "http://127.0.0.1:8091/health"], interval: 5s, start_period: 5m }
+
+  rerank:
+    <<: *llama
+    command: >-
+      -m /models/bge-reranker-v2-m3-Q8_0.gguf --host 127.0.0.1 --port 8092
+      --reranking -ngl 0 -c 8192 -ub 8192 -t 8 -np 2
+    healthcheck: { test: ["CMD", "curl", "-f", "http://127.0.0.1:8092/health"], interval: 5s, start_period: 5m }
+
+  # ── The app, with your own data in the volume "data" ──
+  worker:
+    <<: *worker
+    volumes: ["data:/app/data"]
+    healthcheck: &worker-health
+      test: ["CMD", "python", "-c", "import os, urllib.request as u; u.urlopen(f\"http://127.0.0.1:{os.environ.get('PFA_WORKER_PORT', 8701)}/health\")"]
+      interval: 5s
+      start_period: 1m
+    depends_on: &models-ready
+      llm: { condition: service_healthy }
+      embed: { condition: service_healthy }
+      rerank: { condition: service_healthy }
+
+  server:
+    <<: *server
+    volumes: ["data:/app/data"]
+    healthcheck: &server-health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + (process.env.PFA_PORT ?? 8700) + '/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      start_period: 1m
+    depends_on: { worker: { condition: service_healthy } }
+
+  # ── The demo: a second copy on made-up data. seed imports the statements, fill adds tax papers and documents. ──
+  demo-worker:
+    <<: *worker
+    profiles: [demo]
+    command: ["python", "-m", "uvicorn", "ai.worker:app", "--host", "127.0.0.1", "--port", "8721"]
+    environment: *demo
+    volumes: ["demo-data:/app/data/synthetic"]
+    healthcheck: *worker-health
+    depends_on: *models-ready
+
+  demo-seed:
+    <<: *server
+    profiles: [demo]
+    command: ["node", "server/scripts/seed-synthetic.js", "--if-missing"]
+    environment: *demo
+    volumes: ["demo-data:/app/data/synthetic"]
+    depends_on: { demo-worker: { condition: service_healthy } }
+
+  demo-server:
+    <<: *server
+    profiles: [demo]
+    environment: *demo
+    volumes: ["demo-data:/app/data/synthetic"]
+    healthcheck: *server-health
+    depends_on: { demo-seed: { condition: service_completed_successfully } }
+
+  demo-fill:
+    <<: *worker
+    profiles: [demo]
+    command: ["python", "tools/demo.py", "--fill"]
+    depends_on: { demo-server: { condition: service_healthy } }
+
+volumes:
+  data:
+  demo-data:

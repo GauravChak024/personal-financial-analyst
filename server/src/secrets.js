@@ -1,4 +1,4 @@
-// API keys, in Windows Credential Manager.
+// API keys: in Windows Credential Manager, or only in memory where there is none (Docker).
 import { Entry } from '@napi-rs/keyring';
 
 const SERVICE = 'personal-financial-analyst';
@@ -14,7 +14,7 @@ export const keyringSecrets = {
   },
 };
 
-/** Forgotten on restart. For tests. */
+/** Forgotten on restart. For Docker and tests. */
 export function memorySecrets() {
   const m = new Map();
   return {
@@ -25,3 +25,6 @@ export function memorySecrets() {
     _map: m,
   };
 }
+
+/** "keyStore" in the settings: "keyring" or "memory". */
+export const openSecrets = (cfg) => (cfg.keyStore === 'memory' ? memorySecrets() : keyringSecrets);

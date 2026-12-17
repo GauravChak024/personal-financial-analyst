@@ -1,0 +1,19 @@
+# Nothing goes into an image unless it is named here, so statements, databases, logs and keys can't.
+*
+!ai
+!evals
+!rules
+!server
+!tools/demo.py
+!web
+!docker/config.json
+!config.example.json
+
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+evals/results
+evals/synthetic/out
+evals/chat/feedback_cases.jsonl
+**/*.db
+**/*.sqlite

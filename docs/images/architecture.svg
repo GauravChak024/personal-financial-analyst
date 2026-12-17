@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="High-level design: the browser talks to a Node server that owns the data and all figures. The Node server talks to a Python worker with the agent and search, which uses three llama.cpp model servers. A cloud model is outside the laptop and off by default.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#939bab"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#7aa7ff"/></marker>
+    <style>
+      .t{fill:#e8eaef;font-size:17px;font-weight:600}.h{fill:#e8eaef;font-size:15px;font-weight:600}.s{fill:#a9b1c0;font-size:13px}
+      .box{fill:#1f232c;stroke:#39404e}.line{fill:none;stroke:#939bab;stroke-width:1.6}.l{fill:#c7cdd8;font-size:13px}.m{font-family:Cascadia Code,Consolas,monospace;font-size:12px;fill:#939bab}
+    </style>
+  </defs>
+  <rect width="1240" height="760" rx="16" fill="#0f1115"/>
+  <!-- laptop -->
+  <rect x="24" y="24" width="1000" height="712" rx="14" fill="none" stroke="#39404e" stroke-dasharray="6 6"/>
+  <text x="44" y="54" class="s">Your laptop. Everything listens on 127.0.0.1 only.</text>
+
+  <!-- browser -->
+  <rect x="274" y="72" width="500" height="64" rx="10" class="box"/>
+  <text x="524" y="99" class="h" text-anchor="middle">Browser</text>
+  <text x="524" y="120" class="s" text-anchor="middle">Chat · Dashboard · Imports · Tax · Knowledge · Reports · Settings</text>
+
+  <!-- node -->
+  <rect x="48" y="200" width="430" height="330" rx="12" fill="#171a21" stroke="#338ced" stroke-width="1.5"/>
+  <text x="70" y="232" class="t">Node server</text><text x="456" y="232" class="m" text-anchor="end">:8700</text>
+  <text x="70" y="254" class="s">Owns the data and every number</text>
+  <rect x="70" y="272" width="184" height="72" rx="8" class="box"/><text x="84" y="299" class="h">HTTP API</text><text x="84" y="321" class="s">imports, reports, pages</text>
+  <rect x="272" y="272" width="184" height="72" rx="8" class="box"/><text x="286" y="299" class="h">MCP server</text><text x="286" y="321" class="s">20 typed, read-only tools</text>
+  <rect x="70" y="362" width="386" height="62" rx="8" class="box"/><text x="84" y="387" class="h">Tax engine · calculators · guarded SQL</text><text x="84" y="409" class="s">tested code, whole paise, no model</text>
+  <rect x="70" y="442" width="386" height="66" rx="8" class="box"/><text x="84" y="468" class="h">app.db</text><text x="84" y="490" class="s">SQLite: transactions, tax papers, chats and their evidence</text>
+
+  <!-- python -->
+  <rect x="570" y="200" width="430" height="330" rx="12" fill="#171a21" stroke="#00a888" stroke-width="1.5"/>
+  <text x="592" y="232" class="t">Python worker</text><text x="978" y="232" class="m" text-anchor="end">:8701</text>
+  <text x="592" y="254" class="s">Everything that needs a model, a PDF parser or an index</text>
+  <rect x="592" y="272" width="386" height="72" rx="8" class="box"/><text x="606" y="299" class="h">LangGraph agent</text><text x="606" y="321" class="s">pick a skill → call tools → check every figure → answer</text>
+  <rect x="592" y="362" width="184" height="62" rx="8" class="box"/><text x="606" y="387" class="h">Statements</text><text x="606" y="409" class="s">layouts, XGBoost</text>
+  <rect x="794" y="362" width="184" height="62" rx="8" class="box"/><text x="808" y="387" class="h">Document search</text><text x="808" y="409" class="s">BM25 + vectors</text>
+  <rect x="592" y="442" width="386" height="66" rx="8" class="box"/><text x="606" y="468" class="h">Search index</text><text x="606" y="490" class="s">FTS5 and FAISS, rebuilt from your files at any time</text>
+
+  <!-- llama -->
+  <rect x="48" y="596" width="952" height="116" rx="12" fill="#171a21" stroke="#d28e05" stroke-width="1.5"/>
+  <text x="70" y="628" class="t">llama.cpp</text><text x="70" y="650" class="s">Three model servers</text>
+  <rect x="272" y="618" width="280" height="72" rx="8" class="box"/><text x="286" y="645" class="h">Qwen3.5-9B, 64K context</text><text x="286" y="667" class="s">on the GPU, about 6.7 GB</text><text x="540" y="645" class="m" text-anchor="end">:8090</text>
+  <rect x="570" y="618" width="200" height="72" rx="8" class="box"/><text x="584" y="645" class="h">Embeddings</text><text x="584" y="667" class="s">0.6B, on the CPU</text><text x="758" y="667" class="m" text-anchor="end">:8091</text>
+  <rect x="788" y="618" width="190" height="72" rx="8" class="box"/><text x="802" y="645" class="h">Reranker</text><text x="802" y="667" class="s">bge-v2-m3, CPU</text><text x="966" y="645" class="m" text-anchor="end">:8092</text>
+
+  <!-- cloud -->
+  <rect x="1056" y="272" width="160" height="90" rx="12" fill="none" stroke="#6b7382" stroke-dasharray="6 6"/>
+  <text x="1136" y="304" class="h" text-anchor="middle">Cloud model</text><text x="1136" y="325" class="s" text-anchor="middle">off by default,</text><text x="1136" y="343" class="s" text-anchor="middle">sees totals only</text>
+
+  <!-- arrows -->
+  <path d="M420 136 V168 H263 V200" class="line" marker-end="url(#a)" marker-start="url(#a)"/><text x="280" y="190" class="l">questions, files ↔ live answer</text>
+  <path d="M478 292 H592" class="line" marker-end="url(#a)"/><text x="524" y="284" class="l" text-anchor="middle">question</text>
+  <path d="M592 326 H456" fill="none" stroke="#7aa7ff" stroke-width="2" marker-end="url(#b)"/><text x="524" y="346" fill="#9dbdff" font-size="13" text-anchor="middle">tool calls</text>
+  <path d="M478 393 H592" class="line" marker-end="url(#a)"/><text x="524" y="385" class="l" text-anchor="middle">files</text>
+  <path d="M785 530 V596" class="line" marker-end="url(#a)"/><text x="797" y="568" class="l">prompts, text to embed and rank</text>
+  <path d="M978 308 H1056" class="line" stroke-dasharray="5 5" marker-end="url(#a)"/>
+</svg>

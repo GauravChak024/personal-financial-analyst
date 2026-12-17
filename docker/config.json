@@ -1,0 +1,6 @@
+{
+  "_note": "Copied into the images as config.json. bind: a container listens on every address, and compose.yaml publishes the port on 127.0.0.1 only. keyStore: a container can't reach Windows Credential Manager.",
+  "app": { "host": "127.0.0.1", "bind": "0.0.0.0", "port": 8700 },
+  "keyStore": "memory",
+  "feedback": { "casesFile": "data/feedback_cases.jsonl" }
+}

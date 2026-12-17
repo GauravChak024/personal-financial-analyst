@@ -2,6 +2,7 @@
 
   .venv\\Scripts\\python tools\\demo.py          build the data and start it (about a minute)
   .venv\\Scripts\\python tools\\demo.py --stop   stop it
+  python tools/demo.py --fill                 only add tax papers and documents to a running copy (compose.yaml uses this)
 
 Needs the normal stack running (start.ps1). Its data lives in data/synthetic and "today" is 31 March 2026; your own data
 and the app on :8700 are never touched.
@@ -103,5 +104,6 @@ def start() -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stop", action="store_true")
+    ap.add_argument("--fill", action="store_true")
     args = ap.parse_args()
-    (stop if args.stop else start)()
+    (stop if args.stop else fill if args.fill else start)()

@@ -212,3 +212,14 @@ broken in every text sent to a model. **Cost:** none measurable. **Limit:** it c
 ### 31. A gate, run by hand
 
 **Chosen:** one command compares every score with a stored baseline. **Instead of:** running it in CI, which would need a GPU runner. CI runs the unit tests.
+
+## Packaging
+
+### 32. All containers share one network
+
+**Chosen:** like a Kubernetes pod, so every address stays 127.0.0.1. **Instead of:** a name per service, the usual way. The app calls a model "local" only on a loopback address,
+and both servers refuse other hosts; names would need an exception in each. **Cost:** services can't be scaled one by one.
+
+### 33. The database lives in a Docker volume
+
+**Instead of:** the Windows folder, where SQLite's shared-memory file isn't reliable and the database could be damaged.

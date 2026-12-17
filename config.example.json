@@ -1,6 +1,8 @@
 {
   "_note": "Copy to config.json (not in git) and keep only what you change. API keys never go here: they live in Windows Credential Manager.",
   "app": { "host": "127.0.0.1", "port": 8700 },
+  "keyStore": "keyring",
+  "_keyStoreNote": "keyring: Windows Credential Manager. memory: forgotten on restart (docker/config.json uses it).",
   "aiWorker": { "host": "127.0.0.1", "port": 8701 },
   "llamaServer": {
     "binary": "runtime/llama.cpp/llama-server.exe",

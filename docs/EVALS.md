@@ -61,6 +61,7 @@ The last month of the year, trained on the eleven before it, three made-up years
 |---|---|---|---|---|
 | Before the two fixes below | 105 | 100% | 3.7 s | 9.9 s |
 | After them | 106 | 100% | 3.7 s | 11.5 s |
+| Inside Docker | 106 | 100% | 3.9 s | 13.3 s |
 | With the injection fix, on a busy laptop | 106 | 100% | 4.4 s | 14.2 s |
 | With tax what-ifs and documents against payments, on a busy laptop | 110 | 100% | 4.6 s | 14.5 s |
 
@@ -112,3 +113,7 @@ The one that worked used the model's own chat markers. See decision 30.
 ## Repeated questions
 
 4.4 s and 5.6 s the first time, 11 ms and 7 ms from the cache.
+
+## Start-up
+
+`docker compose --profile demo up` with built images: about 45 s until the demo answers, its statements imported on the way. On Windows, `demo.ps1`: about 54 s.

@@ -1,0 +1,22 @@
+# Unit tests on every push. The model evals need a GPU, so they run by hand: python -m evals.gate
+name: tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: windows-latest   # where the app runs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm, cache-dependency-path: server/package-lock.json }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.14", cache: pip, cache-dependency-path: ai/requirements.lock }
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -r ai\requirements.txt -c ai\requirements.lock
+          npm ci --prefix server
+      - name: Node tests
+        run: npm test --prefix server
+      - name: Python tests
+        run: .venv\Scripts\python -m pytest ai evals -q

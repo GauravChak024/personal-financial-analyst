@@ -4,6 +4,10 @@
 
 Ask a question in plain words. Get an answer in four to five seconds, with every figure traceable to a row, a query or a tested calculation.
 
+[![Watch the demo](docs/images/demo-poster.png)](docs/demo.mp4)
+
+*[Watch the demo](docs/demo.mp4) (47 seconds, no sound, made-up data).*
+
 ## Why it is different
 
 A 9B model understands questions well and does arithmetic badly. Most "chat with your data" apps hope for the best. This one never lets the
@@ -31,15 +35,22 @@ model produce a number.
 - **Year review** written in the background. A sentence whose figure isn't in the data is removed.
 - **Steps**: every model call and tool call behind an answer, with times and tokens.
 
+| Dashboard | Tax |
+|---|---|
+| ![Dashboard](docs/images/dashboard.png) | ![Tax](docs/images/tax.png) |
+| **An answer, and the query behind it** | **How an answer was made** |
+| ![Chat with evidence](docs/images/chat-evidence.png) | ![Steps](docs/images/chat-steps.png) |
+
 ## How it fits together
 
-```
-browser  →  Node (data, money, rules)  →  Python (AI, PDFs, search)  →  llama.cpp (Qwen3.5-9B on the GPU)
-```
+![High-level design](docs/images/architecture.svg)
+
+The agent is a LangGraph loop: pick a skill, call tools over MCP, check every figure, answer. Diagrams of each flow are in
+**[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 Each choice, and what it was compared with, is in **[docs/DECISIONS.md](docs/DECISIONS.md)**.
 
-**Built with:** Python 3.14, FastAPI, LangGraph, MCP, FAISS, XGBoost · Node 24, Express, SQLite · llama.cpp with Qwen3.5-9B, Qwen3-Embedding and bge-reranker
+**Built with:** Python 3.14, FastAPI, LangGraph, MCP, FAISS, XGBoost · Node 24, Express, SQLite · llama.cpp with Qwen3.5-9B, Qwen3-Embedding and bge-reranker · Docker
 
 ## How well it works
 
@@ -60,11 +71,33 @@ It has also read five real statements from four banks: 292 transactions, every o
 
 ## Run it
 
-You need Windows, an NVIDIA graphics card with 8 GB, Node 24, Python 3.14, and llama.cpp in `runtime/llama.cpp/` ([models/README.md](models/README.md)). Once:
+| You need | |
+|---|---|
+| Graphics card | NVIDIA with 8 GB, and a CUDA 13 driver. Close games and other GPU-heavy programs first |
+| Memory | the app uses 7 to 10 GB. Tested on a laptop with 32 GB; Docker Desktop normally gets half of the total |
+| Disk | about 20 GB |
+| For Docker | Docker with GPU support. On Windows, Docker Desktop with WSL 2 |
+| For Windows without Docker | Node 24, Python 3.14, and llama.cpp in `runtime/llama.cpp/` ([models/README.md](models/README.md)) |
+
+First, once, download the models (7 GB, checksums verified, a broken download carries on where it stopped). Any Python 3 will do:
 
 ```powershell
-python tools/models.py download
+python tools/models.py download llm embed rerank
 ```
+
+Then choose **one** of the two ways below. Don't run both at once: they share the graphics card and the ports.
+
+| | Docker | Windows |
+|---|---|---|
+| Made-up data, to try it | `docker compose --profile demo up -d --build` | `.\demo.ps1` |
+| Your own data | `docker compose up -d --build` | `.\start.ps1` |
+| What is running? | `docker compose --profile demo ps` | `.\start.ps1 -Status` |
+| Stop everything | `docker compose --profile demo down` | `.\stop.ps1` |
+
+The demo opens at **http://127.0.0.1:8710**, your own app at **http://127.0.0.1:8700**. The demo starts both. The first Docker build downloads
+about 2.8 GB; after that, starting takes about 45 seconds.
+
+Windows needs this once, before the first start:
 
 ```powershell
 python -m venv .venv
@@ -78,7 +111,82 @@ python -m venv .venv
 npm ci --prefix server
 ```
 
-Then `.\start.ps1`, open http://127.0.0.1:8700, and `.\stop.ps1` to stop.
+### What gets started
+
+| Part | Docker container | Port | Uses |
+|---|---|---|---|
+| Language model, Qwen3.5-9B | `llm` | 8090 | about 6.7 GB of graphics memory |
+| Embeddings | `embed` | 8091 | processor, 1 to 1.6 GB of memory |
+| Reranker | `rerank` | 8092 | processor, up to 0.7 GB |
+| Python worker: agent, files, search | `worker` | 8701 | about 0.2 GB |
+| Node server: data, figures, pages | `server` | 8700 | under 0.1 GB |
+| The demo's own worker and server | `demo-worker`, `demo-server` | 8721, 8710 | about 0.3 GB |
+
+Docker also runs `net`, which only holds the shared network, and `demo-seed` and `demo-fill`, which build the demo's data and then exit: "Exited (0)"
+is right for those two. From outside Docker, only 8700 and 8710 can be reached.
+
+### Stop it properly
+
+- **Docker:** always use `docker compose --profile demo down`, also when you only used your own data. Without `--profile demo`, the demo's containers keep
+  running. Your data stays in a Docker volume. **Adding `-v` deletes it.**
+- **Windows:** `.\stop.ps1` stops the app, the demo and the models, and frees the graphics card. Your data stays in `data\`.
+- Closing the browser tab stops nothing.
+
+### Everyday commands
+
+| To | Docker | Windows |
+|---|---|---|
+| See what a part is doing | `docker compose logs -f server` (or `worker`, `llm`) | `Get-Content logs\ai-worker.log -Tail 20 -Wait` |
+| See memory use | `docker stats` | `.\start.ps1 -Status` |
+| Get a new version running | `git pull`, then `docker compose up -d --build` | `.\stop.ps1`, `git pull`, `npm ci --prefix server`, `.\start.ps1` |
+| Start the demo afresh | stop, then `docker volume rm pfa_demo-data`, then start it | `.\demo.ps1` always does |
+| Remove it from Docker, data kept | `docker compose --profile demo down --rmi all` | |
+
+**Back up your data.** Stop the app first. On Windows, copy the `data` folder. In Docker:
+
+```powershell
+docker run --rm -v pfa_data:/data:ro -v "${HOME}\pfa-backup:/backup" node:24-slim tar czf /backup/pfa-data.tgz -C /data .
+```
+
+The backup holds all your transactions and isn't encrypted, so keep it somewhere safe. To restore it, with the app stopped, run these three in order.
+**The first one deletes the data that is in Docker now:**
+
+```powershell
+docker volume rm pfa_data
+```
+
+```powershell
+docker compose create server
+```
+
+```powershell
+docker run --rm -v pfa_data:/data -v "${HOME}\pfa-backup:/backup:ro" node:24-slim tar xzf /backup/pfa-data.tgz -C /data
+```
+
+### Deploy it on another machine
+
+Copy or clone the repository, download the models, and start it with Docker as above. Nothing else is needed. It has been tested on Windows 11 with Docker
+Desktop. Linux should work with the same file and the NVIDIA Container Toolkit, but that hasn't been tried.
+
+The app answers only on the machine it runs on. To use it from your laptop, open an SSH tunnel and then http://127.0.0.1:8700. The port must be the same on
+both sides, or the app refuses the request:
+
+```powershell
+ssh -L 8700:127.0.0.1:8700 you@that-machine
+```
+
+**Don't put it on the public internet.** It is built for one person and has no sign-in. Many users would need real accounts, Postgres, a server like vLLM for the
+model, and a secrets manager ([what could come next](docs/ROADMAP.md)).
+
+### If something goes wrong
+
+| What you see | Why, and what to do |
+|---|---|
+| `port is already allocated`, or a port in use | The other copy is running. Stop it: `.\stop.ps1`, or `docker compose --profile demo down` |
+| "can't reach the model: is it running?" | The model server stopped or is still loading. Look at `docker compose logs llm` or `logs\llama-llm.log` |
+| Answers suddenly take much longer | The graphics memory is full (above about 7.6 GB in all). Close other programs that use it |
+| `host not allowed` | Open the app as `127.0.0.1` or `localhost`, with its own port |
+| A cloud model stopped working after a Docker restart | Docker keeps API keys in memory only. Type the key again in Settings |
 
 ## How to
 
@@ -93,6 +201,7 @@ Then `.\start.ps1`, open http://127.0.0.1:8700, and `.\stop.ps1` to stop.
 | Teach it from a bad answer | Thumbs down, say what was right, and it becomes a test question |
 | Use a cloud model for a hard question | **Settings** → connect one, then press its button under an answer |
 | Change a setting | Copy the part you need from `config.example.json` to `config.json` |
+| Add a tool, a skill, a page or a tax year | [Where to add something](docs/ARCHITECTURE.md#11-folders-and-where-to-add-something) |
 
 ## Test it
 
@@ -113,12 +222,13 @@ The last one scores the models against the stored baseline. It takes about 25 mi
 ## Privacy and safety
 
 - Everything listens on 127.0.0.1. Requests from other sites are refused, even through your own browser.
-- API keys are kept in Windows Credential Manager, never in a file, a log or the page.
+- API keys are kept in Windows Credential Manager, or only in memory in Docker. They are never in a file, a log or the page.
 - Text in a statement or document is data, never an instruction, and the tools can only read.
-- Statements, the database and logs are never in git.
+- Statements, the database and logs are never in git or in a Docker image.
 
 The tax figures are estimates to check against, not tax advice.
 
 ## More
 
 [Decisions](docs/DECISIONS.md) · [Measurements](docs/EVALS.md)
+· [Architecture](docs/ARCHITECTURE.md) · [What could come next](docs/ROADMAP.md)
